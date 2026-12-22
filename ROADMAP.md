@@ -1,0 +1,44 @@
+# SaveVault Universal · de 0.1 à 1.0
+
+Les versions 0.1 et 0.2 sont disponibles. Les autres étapes sont des objectifs proposés, sans date de sortie annoncée.
+
+## 0.1 · Éditeur local
+
+- Bibliothèque locale, catalogue de 708 entrées, recherche, favoris et jaquettes.
+- Sélection des parties, filtres pour les copies de secours et les réglages, onglets et copies numérotées.
+- Édition par champs, fiches et mode avancé, comparaison, restauration, archives et mises à jour signées.
+- Extension du décodage aux sections DAT1 reconnues, à Godot GCPF avec JSON et aux codes web hexadécimaux ou URL.
+
+## 0.2 · Progression et vérification
+
+- 817 entrées, dont 109 nouvelles. Écrans Astroneer et Dead Cells, lecture des variables Northlight de Control.
+- Éditeur expérimental de Spider-Man Remastered avec niveau, expérience, points et piles d’inventaire à identifier.
+- Suivi des réécritures et des résultats de chargement déclarés sur le PC, par version et plateforme.
+- Vérification en mémoire de 12 fichiers Remastered. Les essais dans les trois jeux Spider-Man restent ouverts, sans confirmation en jeu à ce jour.
+
+## 0.3 · Formats de moteurs en cours
+
+Première étape livrée en 0.2.1. Le lecteur Godot 4 couvre des tableaux et dictionnaires simples. Le moteur reconnaît le JSON préfixé par sa longueur et certaines propriétés numériques Unreal. Les tests de Ren’Py couvrent les protocoles 2 et 5. Les 19 entrées Hex bénéficient de la lecture et de la saisie numériques par position. Les schémas propres aux jeux restent à établir.
+
+Les 33 indicateurs de progression de Spider-Man sont expérimentaux. Prochaine vérification sur des paires avant et après l’achat d’une seule compétence ou d’un seul type de jeton. L’association par quantité ou variation exige une correspondance unique et une confirmation.
+
+- Étudier les variantes binaires Godot, les formats personnalisés Unity et les structures imbriquées Unreal.
+- Conserver les données inconnues et refuser les valeurs hors limites.
+- Critère de sortie proposé — couvrir chaque nouveau lecteur avec des exemples valides, tronqués et modifiés.
+
+## 0.4 · Édition guidée intégrée à la version 0.2.2
+
+- Les écrans dédiés restent prioritaires. Les autres documents structurés disposent de groupes suggérés par nom de champ pour la progression, les compétences, l’inventaire, les statistiques et les monnaies.
+- Les limites disponibles sont affichées dans la revue des changements et les valeurs hors plage bloquent la confirmation.
+- Les formats binaires sans champs identifiés conservent le lecteur numérique. La correspondance avec les valeurs du jeu reste à tester titre par titre.
+
+## 0.5 · Bibliothèque hors ligne intégrée à la version 0.2.2
+
+- Les images téléchargées sont conservées dans IndexedDB. Un identifiant Steam personnalisé peut être attribué ou réinitialisé dans le catalogue.
+- Paramètres permet d’exporter les options d’affichage, la langue, le thème, les favoris du catalogue et les identifiants Steam. Les fichiers locaux, les chemins et les clés API sont exclus.
+- Vérification sur huit jaquettes après rechargement sans accès réseau.
+
+## 1.0 · Version stable
+
+- Valider les migrations depuis 0.1, la reprise après interruption et les mises à jour signées sur Windows.
+- Critère de sortie proposé — réaliser une mise à niveau sur une installation vierge et restaurer une sauvegarde créée en 0.1.

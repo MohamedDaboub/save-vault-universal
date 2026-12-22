@@ -1,0 +1,5 @@
+{
+  "Personnage": {"Nom": "Lyra", "Niveau": 27, "Expérience": 18400, "Vie": 375, "Mana": 146, "Endurance": 87, "Or": 2480},
+  "Inventaire": {"Épée en acier": 1, "Potion de soin": 8, "Clé de la tour": true, "Cristal de lune": 3},
+  "Progression": {"Chapitre": 4, "Zone": "Vallée des étoiles", "Château débloqué": false, "Quêtes terminées": 19}
+}

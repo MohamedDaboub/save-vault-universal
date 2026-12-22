@@ -1,0 +1,47 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "SaveVault Universal",
+  "version": "0.2.2",
+  "identifier": "app.savevault.universal",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "SaveVault Universal 0.2",
+        "width": 1280,
+        "height": 820,
+        "minWidth": 840,
+        "minHeight": 640,
+        "backgroundColor": "#0a0a10"
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; media-src asset: http://asset.localhost blob:; img-src https://*.epicgames.com https://*.unrealengine.com https://images.gog-statics.com https://cdn.akamai.steamstatic.com https://shared.cloudflare.steamstatic.com asset: http://asset.localhost https://shared.akamai.steamstatic.com https://shared.fastly.steamstatic.com 'self' data: blob:; connect-src https://*.steamstatic.com https://*.epicgames.com https://*.unrealengine.com https://images.gog-statics.com ipc: http://ipc.localhost 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'",
+      "assetProtocol": {
+        "enable": true,
+        "scope": []
+      }
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDQ4N0ZCMUNDOTQ5ODk3NzIKUldSeWw1aVV6TEYvU0ZIODZrbk1sc2hoWVBrWjVsS0lTMi9ncVpTMEdCYW1EaUJqQlNTWmtENFUK"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ]
+  }
+}
