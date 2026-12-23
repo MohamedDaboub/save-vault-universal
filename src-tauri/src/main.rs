@@ -11,9 +11,11 @@ mod discovery;
 mod document;
 mod error;
 mod games;
+mod hogwarts;
 mod library;
 mod media;
 mod northlight;
+mod okami;
 mod panel;
 mod probes;
 mod slots;
@@ -313,6 +315,7 @@ fn main() {
             restore,
             advanced::inspect,
             probes::locate_value,
+            okami::copy_okami_slot,
             advanced::compare,
             advanced::export_copy,
             advanced::paste_code,

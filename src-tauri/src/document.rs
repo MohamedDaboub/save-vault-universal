@@ -189,7 +189,14 @@ impl Document {
         } else {
             None
         };
-        let game = if spider.is_some() {
+        let game = if content
+            .kind()
+            .starts_with("LEGO Harry Potter Collection save")
+        {
+            Some("LEGO Harry Potter Collection")
+        } else if content.kind() == "Remnant 2 · FName" {
+            Some("Remnant 2")
+        } else if spider.is_some() {
             Some("Marvel's Spider-Man Remastered")
         } else {
             screen
@@ -226,7 +233,7 @@ impl Document {
         }
         use sha2::{Digest, Sha256};
         json!({"fingerprint":format!("{:x}",Sha256::digest(&self.original)),"file":self.path.file_name().unwrap_or_default().to_string_lossy(),"path":self.path,
-            "card":crate::probes::card(&self.data.layers),"sections":sections,"screen":screen.is_some(),"type":match content {Content::Binary(_)=>"binary",Content::Text(_)=>"text",Content::Json{..}=>"json",_=>"tree"},"entries":self.data.zip_entries, "layers":self.data.layers.iter().map(formats::Layer::name).collect::<Vec<_>>(),
+            "okami":crate::okami::slots(self),"layout":content.kind(),"card":crate::probes::card(&self.data.layers),"sections":sections,"screen":screen.is_some(),"type":match content {Content::Binary(_)=>"binary",Content::Text(_)=>"text",Content::Json{..}=>"json",_=>"tree"},"entries":self.data.zip_entries, "layers":self.data.layers.iter().map(formats::Layer::name).collect::<Vec<_>>(),
             "unlocked":self.options.password.is_some(),"spider":spider,"game":game,"format":formats::describe(&self.data.layers,content),
             "size":self.original.len(),"count":self.pointers.len(),"clipped":self.clipped,
             "note":note.or(self.data.hint.as_ref()),"versions":versions})
@@ -254,7 +261,26 @@ impl Document {
                 let locked = v.is_null()
                     || t.is_some_and(|t| !t.editable.contains_key(ptr))
                     || v.as_str().is_some_and(|s| s.len() > 65536);
-                if let Some(group) = filter.strip_prefix("quick-") {
+                if let Some(names) = filter.strip_prefix("resource|") {
+                    if !(v.is_boolean() || v.is_number()) {
+                        continue;
+                    }
+                    let last = ptr
+                        .rsplit('/')
+                        .next()
+                        .unwrap_or("")
+                        .split(" @ ")
+                        .next()
+                        .unwrap_or("");
+                    let label = last
+                        .chars()
+                        .filter(char::is_ascii_alphanumeric)
+                        .collect::<String>()
+                        .to_ascii_lowercase();
+                    if !names.split('|').any(|name| name == label) {
+                        continue;
+                    }
+                } else if let Some(group) = filter.strip_prefix("quick-") {
                     let words: &[&str] = match group {
                         "money" => &[
                             "money", "gold", "currency", "coins", "cash", "credits", "argent",
@@ -344,7 +370,11 @@ impl Document {
                 if (count - 1) / 60 != page {
                     continue;
                 }
-                let range = if ptr == "/PlayerSave/PlayerLevel"
+                let range = if ptr == "/Collection/Studs"
+                    && matches!(&self.data.content,Content::Tree(t) if t.kind_name.starts_with("LEGO Harry Potter Collection save"))
+                {
+                    Some(["0".into(), "999999999".into()])
+                } else if ptr == "/PlayerSave/PlayerLevel"
                     && self.data.content.kind() == "Insomniac · DAT1"
                     && root(&self.data.content)
                         .and_then(|r| r.pointer("/Progression/SkillPoints"))
@@ -514,6 +544,19 @@ mod tests {
         assert_eq!(root(&check.content).unwrap()["coins"], 45);
         assert_eq!(root(&check.content).unwrap()["level"], 3);
         assert_eq!(fs::read(&file).unwrap(), raw);
+    }
+    #[test]
+    fn resource_detection() {
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("slot.json");
+        fs::write(
+            &file,
+            br#"{"player":{"Skill_Points":4,"lastSkillPoints":5,"skills":"text","active":true}}"#,
+        )
+        .unwrap();
+        let d = Document::open(file).unwrap();
+        let found = d.fields("", "resource|skillpoints|skills|active", 0);
+        assert_eq!(found["total"], 2);
     }
     #[test]
     fn guided_editable_groups() {

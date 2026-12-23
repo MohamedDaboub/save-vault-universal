@@ -29,7 +29,7 @@ test("catalogue, favoris et mobile", async ({ page }) => {
   await page.getByRole("button", { name: "Jeux compatibles", exact: true }).click();
   await page.getByRole("button", { name: "Filtres" }).click();
   await page.getByLabel("Type d’éditeur").selectOption("Hex");
-  await expect(page.locator(".game-card")).toHaveCount(13);
+  await expect(page.locator(".game-card")).toHaveCount(11);
   await expect(page.locator("main")).toHaveJSProperty("scrollLeft", 0);
 });
 test("édition, export, restauration", async ({ page }) => {

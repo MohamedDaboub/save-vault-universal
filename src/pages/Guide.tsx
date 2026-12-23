@@ -72,6 +72,14 @@ export function Guide({ go }: { go: (page: Page) => void }) {
     ],
     [
       "editor",
+      L("Détection automatique", "Automatic detection"),
+      L(
+        "LEGO Harry Potter Collection ouvre les fichiers Steam HP1Slot et HP2Slot. Les personnages des années 5 à 7 se débloquent individuellement. La liste externe des parties reste inchangée. Sur Ōkami HD, ouvrez OKAMI puis dupliquez un emplacement dans un nouveau fichier. Pour les formats sans schéma, confirmez une position dans Profils de jeu et mémorisez-la. À la réouverture, sa taille et son voisinage doivent correspondre. Vérifiez la valeur détectée avant toute modification.",
+        "LEGO Harry Potter Collection opens Steam HP1Slot and HP2Slot files. Unlock individual characters in years 5–7. The external save list stays unchanged. For Ōkami HD, open OKAMI and duplicate a slot into a new file. For unknown formats, confirm a position in Game profiles and remember it. On reopening, size and neighboring bytes must match. Verify detected values before editing.",
+      ),
+    ],
+    [
+      "editor",
       L("Profils de jeu et comparaison", "Game profiles and comparison"),
       L(
         "Dans Mode avancé → Profils de jeu, choisissez une ressource et saisissez sa valeur actuelle. Pour réduire les résultats, indiquez sa valeur dans une autre copie du même emplacement puis choisissez cette copie. Vérifiez le codage et la position avant de préparer la modification. Les intitulés sont indicatifs. Enregistrez une copie et testez-la dans le jeu.",
@@ -218,8 +226,8 @@ export function Roadmap() {
     [
       L("0.6 · Profils binaires expérimentaux", "0.6 · Experimental binary profiles"),
       L(
-        "Première étape en 0.2.4. Treize profils, comparaison de deux copies, blocs PlayStation et propriétés nommées de Remnant 2. Prochaine étape, valider chaque champ sur des parties réelles.",
-        "First step in 0.2.4. Thirteen profiles, two-save matching, PlayStation blocks and named Remnant 2 properties. Next, validate each field on real saves.",
+        "0.2.5 · Éditeur LEGO Harry Potter, emplacements Ōkami HD, booléens Remnant 2 et repères personnels. À suivre, validation des autres compteurs sur des parties réelles.",
+        "0.2.5 · LEGO Harry Potter editor, Ōkami HD slots, Remnant 2 flags and personal mappings. Next, verify remaining counters on real saves.",
       ),
     ],
     [

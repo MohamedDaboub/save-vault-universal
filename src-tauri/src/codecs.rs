@@ -20,7 +20,7 @@ use universal_save_editor::tree::{self, Backend, TreeDoc};
 pub fn decode(bytes: &[u8], opts: &Options) -> Decoded {
     // A DAT1 section can contain another recognizable binary format.
     // Prefer the complete container over Universal's embedded-data heuristic.
-    if let Some(t) = crate::dat1::decode(bytes) {
+    if let Some(t) = crate::hogwarts::decode(bytes).or_else(|| crate::dat1::decode(bytes)) {
         return Decoded {
             layers: vec![],
             content: Content::Tree(Box::new(t)),

@@ -356,6 +356,12 @@ pub fn discover_catalog_saves() -> Vec<CatalogMatch> {
 /// Extensions de fichiers éditables reconnues à travers tous les motifs des jeux.
 pub fn catalog_file_matches(file_name: &str) -> bool {
     let lower = file_name.to_ascii_lowercase();
+    if lower.len() == 8
+        && (lower.starts_with("hp1slot") || lower.starts_with("hp2slot"))
+        && matches!(lower.as_bytes()[7], b'0'..=b'3')
+    {
+        return true;
+    }
     if lower.ends_with(".bak")
         || lower.ends_with(".tmp")
         || lower.ends_with(".old")

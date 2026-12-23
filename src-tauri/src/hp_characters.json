@@ -1,0 +1,1117 @@
+[
+ [
+  115,
+  true,
+  "Hagrid"
+ ],
+ [
+  123,
+  true,
+  "Fang"
+ ],
+ [
+  181,
+  true,
+  "Hagrid (wedding)"
+ ],
+ [
+  274,
+  true,
+  "Professor Flitwick"
+ ],
+ [
+  277,
+  true,
+  "Madam Malkin"
+ ],
+ [
+  279,
+  true,
+  "Dobby"
+ ],
+ [
+  281,
+  true,
+  "Kreacher"
+ ],
+ [
+  282,
+  true,
+  "Tom Riddle (child)"
+ ],
+ [
+  283,
+  true,
+  "Bogrod"
+ ],
+ [
+  285,
+  true,
+  "Mundungus Fletcher"
+ ],
+ [
+  287,
+  true,
+  "Griphook"
+ ],
+ [
+  293,
+  true,
+  "Professor McGonagall"
+ ],
+ [
+  294,
+  true,
+  "Irma Pince"
+ ],
+ [
+  295,
+  true,
+  "Professor Sprout"
+ ],
+ [
+  297,
+  true,
+  "Madam Pomfrey"
+ ],
+ [
+  298,
+  true,
+  "Professor Trelawney"
+ ],
+ [
+  300,
+  true,
+  "Madam Rosmerta"
+ ],
+ [
+  301,
+  true,
+  "Fat Friar"
+ ],
+ [
+  302,
+  true,
+  "Grey Lady"
+ ],
+ [
+  304,
+  true,
+  "Fat Lady"
+ ],
+ [
+  307,
+  true,
+  "Hermione (ball gown)"
+ ],
+ [
+  309,
+  true,
+  "Bellatrix Lestrange"
+ ],
+ [
+  310,
+  true,
+  "Emmeline Vance"
+ ],
+ [
+  311,
+  true,
+  "Narcissa Malfoy"
+ ],
+ [
+  312,
+  true,
+  "Professor McGonagall (pyjamas)"
+ ],
+ [
+  314,
+  false,
+  "Rowena Ravenclaw"
+ ],
+ [
+  315,
+  false,
+  "Helga Hufflepuff"
+ ],
+ [
+  316,
+  true,
+  "Mary Cattermole"
+ ],
+ [
+  319,
+  true,
+  "Professor McGonagall (black robes)"
+ ],
+ [
+  320,
+  true,
+  "Hermione (disguised as Bellatrix)"
+ ],
+ [
+  322,
+  true,
+  "Professor Grubbly-Plank"
+ ],
+ [
+  323,
+  true,
+  "Bellatrix (Azkaban)"
+ ],
+ [
+  325,
+  true,
+  "Death Eater"
+ ],
+ [
+  326,
+  true,
+  "Dudley (grey top)"
+ ],
+ [
+  327,
+  true,
+  "Albus Dumbledore"
+ ],
+ [
+  328,
+  false,
+  "Harry Potter"
+ ],
+ [
+  329,
+  false,
+  "Hermione Granger"
+ ],
+ [
+  330,
+  true,
+  "Argus Filch"
+ ],
+ [
+  334,
+  true,
+  "Madam Hooch"
+ ],
+ [
+  335,
+  true,
+  "Vincent Crabbe"
+ ],
+ [
+  336,
+  true,
+  "Gregory Goyle"
+ ],
+ [
+  345,
+  true,
+  "Ginny Weasley"
+ ],
+ [
+  346,
+  true,
+  "Arthur Weasley"
+ ],
+ [
+  347,
+  true,
+  "Katie Bell"
+ ],
+ [
+  348,
+  true,
+  "Lily Potter"
+ ],
+ [
+  350,
+  true,
+  "Bloody Baron"
+ ],
+ [
+  351,
+  true,
+  "Cornelius Fudge"
+ ],
+ [
+  352,
+  true,
+  "Justin Finch-Fletchley"
+ ],
+ [
+  354,
+  true,
+  "Cho Chang"
+ ],
+ [
+  355,
+  true,
+  "Dean Thomas"
+ ],
+ [
+  360,
+  true,
+  "Draco Malfoy (Slytherin)"
+ ],
+ [
+  363,
+  true,
+  "Lucius Malfoy"
+ ],
+ [
+  364,
+  true,
+  "Draco Malfoy"
+ ],
+ [
+  365,
+  false,
+  "Custom character 1"
+ ],
+ [
+  366,
+  false,
+  "Custom character 2"
+ ],
+ [
+  367,
+  false,
+  "Custom character 3"
+ ],
+ [
+  368,
+  false,
+  "Custom character 4"
+ ],
+ [
+  369,
+  false,
+  "Custom character 5"
+ ],
+ [
+  370,
+  false,
+  "Custom character 7"
+ ],
+ [
+  371,
+  false,
+  "Custom character 8"
+ ],
+ [
+  372,
+  false,
+  "Custom character 9"
+ ],
+ [
+  373,
+  false,
+  "Custom character 10"
+ ],
+ [
+  379,
+  true,
+  "Harry (pyjamas)"
+ ],
+ [
+  384,
+  true,
+  "Moaning Myrtle (swimming)"
+ ],
+ [
+  397,
+  true,
+  "James Potter (ghost)"
+ ],
+ [
+  401,
+  true,
+  "Mad-Eye Moody"
+ ],
+ [
+  402,
+  true,
+  "Hannah Abbott"
+ ],
+ [
+  403,
+  false,
+  "Custom character 6"
+ ],
+ [
+  407,
+  false,
+  "Luna (lion hat)"
+ ],
+ [
+  408,
+  true,
+  "Kingsley Shacklebolt"
+ ],
+ [
+  409,
+  true,
+  "Aberforth Dumbledore"
+ ],
+ [
+  410,
+  true,
+  "Albert Runcorn"
+ ],
+ [
+  411,
+  true,
+  "Alecto Carrow"
+ ],
+ [
+  412,
+  true,
+  "Amycus Carrow"
+ ],
+ [
+  413,
+  true,
+  "Anthony Goldstein"
+ ],
+ [
+  414,
+  true,
+  "Bathilda Bagshot (Nagini)"
+ ],
+ [
+  415,
+  true,
+  "Blaise Zabini"
+ ],
+ [
+  416,
+  true,
+  "Charity Burbage"
+ ],
+ [
+  417,
+  true,
+  "Charlie Weasley"
+ ],
+ [
+  418,
+  true,
+  "Cormac McLaggen"
+ ],
+ [
+  419,
+  true,
+  "Dedalus Diggle"
+ ],
+ [
+  420,
+  true,
+  "Dirk Cresswell"
+ ],
+ [
+  421,
+  true,
+  "Dolohov"
+ ],
+ [
+  422,
+  true,
+  "Dragomir Despard"
+ ],
+ [
+  423,
+  true,
+  "Elphias Doge"
+ ],
+ [
+  424,
+  true,
+  "Fenrir Greyback"
+ ],
+ [
+  425,
+  true,
+  "Grindelwald (young)"
+ ],
+ [
+  426,
+  true,
+  "Grindelwald (old)"
+ ],
+ [
+  427,
+  false,
+  "Godric Gryffindor"
+ ],
+ [
+  428,
+  true,
+  "Gregorovitch"
+ ],
+ [
+  430,
+  true,
+  "Hestia Jones"
+ ],
+ [
+  431,
+  true,
+  "Horace Slughorn"
+ ],
+ [
+  432,
+  true,
+  "James Potter (young)"
+ ],
+ [
+  433,
+  true,
+  "Lavender Brown"
+ ],
+ [
+  435,
+  true,
+  "Mafalda Hopkirk"
+ ],
+ [
+  436,
+  true,
+  "Marcus Belby"
+ ],
+ [
+  443,
+  true,
+  "Luna (purple coat)"
+ ],
+ [
+  444,
+  true,
+  "Hermione (grey coat)"
+ ],
+ [
+  445,
+  true,
+  "Harry (Godric's Hollow)"
+ ],
+ [
+  446,
+  true,
+  "Dolores Umbridge"
+ ],
+ [
+  447,
+  true,
+  "Fred Weasley (suit)"
+ ],
+ [
+  448,
+  true,
+  "George Weasley (suit)"
+ ],
+ [
+  449,
+  true,
+  "Molly Weasley (apron)"
+ ],
+ [
+  450,
+  true,
+  "Vincent Crabbe (jumper)"
+ ],
+ [
+  451,
+  true,
+  "Draco Malfoy (black sweater)"
+ ],
+ [
+  453,
+  false,
+  "Gilderoy Lockhart (straitjacket)"
+ ],
+ [
+  457,
+  true,
+  "Gregory Goyle (jumper)"
+ ],
+ [
+  467,
+  true,
+  "Milkman"
+ ],
+ [
+  470,
+  true,
+  "Hestia Carrow"
+ ],
+ [
+  472,
+  true,
+  "Hermione (disguised as Mafalda)"
+ ],
+ [
+  473,
+  true,
+  "Ministry Guard"
+ ],
+ [
+  474,
+  true,
+  "Harry (winter clothes)"
+ ],
+ [
+  476,
+  true,
+  "Arthur Weasley (torn suit)"
+ ],
+ [
+  477,
+  true,
+  "Fred Weasley (winter clothes)"
+ ],
+ [
+  478,
+  true,
+  "Cho Chang (winter clothes)"
+ ],
+ [
+  479,
+  true,
+  "George Weasley (winter clothes)"
+ ],
+ [
+  480,
+  true,
+  "Hermione (winter scarf)"
+ ],
+ [
+  484,
+  true,
+  "Luna (blue jumper)"
+ ],
+ [
+  485,
+  true,
+  "Fred Weasley (OWLs)"
+ ],
+ [
+  487,
+  true,
+  "Fred Weasley (pyjamas)"
+ ],
+ [
+  488,
+  true,
+  "George Weasley (OWLs)"
+ ],
+ [
+  489,
+  true,
+  "George Weasley (pyjamas)"
+ ],
+ [
+  491,
+  true,
+  "Hermione (striped jumper)"
+ ],
+ [
+  493,
+  true,
+  "Cornelius Fudge (Wizengamot)"
+ ],
+ [
+  494,
+  true,
+  "Dudley Dursley"
+ ],
+ [
+  495,
+  true,
+  "Dudley's Gang Member"
+ ],
+ [
+  500,
+  true,
+  "Harry (disguised as Runcorn)"
+ ],
+ [
+  501,
+  true,
+  "Harry (brown jacket)"
+ ],
+ [
+  503,
+  true,
+  "Dumbledore (cursed hand)"
+ ],
+ [
+  504,
+  true,
+  "Lucius Malfoy (Death Eater)"
+ ],
+ [
+  506,
+  true,
+  "Luna Lovegood"
+ ],
+ [
+  507,
+  true,
+  "Dolores Umbridge (Wizengamot)"
+ ],
+ [
+  508,
+  true,
+  "Dolohov (workman)"
+ ],
+ [
+  513,
+  false,
+  "Hermione (pink dress)"
+ ],
+ [
+  516,
+  true,
+  "Michael Corner (winter clothes)"
+ ],
+ [
+  517,
+  true,
+  "Dean Thomas (winter clothes)"
+ ],
+ [
+  519,
+  true,
+  "Arthur Weasley (brown cardigan)"
+ ],
+ [
+  521,
+  true,
+  "Luna (pink dress)"
+ ],
+ [
+  523,
+  true,
+  "Marietta Edgecombe (winter clothes)"
+ ],
+ [
+  524,
+  true,
+  "Dumbledore (young)"
+ ],
+ [
+  525,
+  true,
+  "Horace Slughorn (young)"
+ ],
+ [
+  526,
+  true,
+  "Horace Slughorn (pyjamas)"
+ ],
+ [
+  527,
+  true,
+  "Lily Potter (young)"
+ ],
+ [
+  528,
+  true,
+  "Ginny Weasley (dress)"
+ ],
+ [
+  529,
+  true,
+  "Ginny Weasley (pyjamas)"
+ ],
+ [
+  532,
+  true,
+  "Blaise Zabini (black shirt)"
+ ],
+ [
+  534,
+  true,
+  "Cormac McLaggen (suit)"
+ ],
+ [
+  535,
+  true,
+  "Muggle Orphan"
+ ],
+ [
+  536,
+  true,
+  "Luna (overalls)"
+ ],
+ [
+  537,
+  true,
+  "Molly Weasley (dress)"
+ ],
+ [
+  538,
+  false,
+  "Harry (Slug Club tuxedo)"
+ ],
+ [
+  541,
+  true,
+  "Hermione (pink cardigan)"
+ ],
+ [
+  543,
+  true,
+  "Luna (yellow dress)"
+ ],
+ [
+  545,
+  true,
+  "Dudley (multicoloured top)"
+ ],
+ [
+  548,
+  true,
+  "Bill Weasley (wedding)"
+ ],
+ [
+  549,
+  true,
+  "Fleur Delacour (blue jacket)"
+ ],
+ [
+  550,
+  true,
+  "Hermione (red dress)"
+ ],
+ [
+  558,
+  true,
+  "Mrs Figg"
+ ],
+ [
+  561,
+  true,
+  "Harry (locket)"
+ ],
+ [
+  563,
+  true,
+  "Flora Carrow (green dress)"
+ ],
+ [
+  568,
+  true,
+  "Mrs Cole"
+ ],
+ [
+  571,
+  true,
+  "Hermione (Mafalda's clothes)"
+ ],
+ [
+  599,
+  true,
+  "Arthur Weasley (suit)"
+ ],
+ [
+  601,
+  true,
+  "Harry (Christmas)"
+ ],
+ [
+  610,
+  true,
+  "Ernie Prang"
+ ],
+ [
+  621,
+  true,
+  "Severus Snape"
+ ],
+ [
+  623,
+  true,
+  "Neville Longbottom"
+ ],
+ [
+  624,
+  false,
+  "Ron Weasley"
+ ],
+ [
+  626,
+  true,
+  "Ron (Quidditch)"
+ ],
+ [
+  632,
+  true,
+  "Vernon Dursley"
+ ],
+ [
+  636,
+  true,
+  "Tom Riddle"
+ ],
+ [
+  637,
+  true,
+  "Sirius Black"
+ ],
+ [
+  638,
+  true,
+  "Professor Lupin"
+ ],
+ [
+  639,
+  true,
+  "Peter Pettigrew"
+ ],
+ [
+  640,
+  true,
+  "Rita Skeeter"
+ ],
+ [
+  643,
+  true,
+  "Padma Patil"
+ ],
+ [
+  645,
+  true,
+  "Station Guard"
+ ],
+ [
+  646,
+  true,
+  "Professor Binns"
+ ],
+ [
+  660,
+  true,
+  "Penelope Clearwater"
+ ],
+ [
+  661,
+  true,
+  "Susan Bones"
+ ],
+ [
+  663,
+  true,
+  "Nymphadora Tonks"
+ ],
+ [
+  664,
+  true,
+  "Pius Thicknesse"
+ ],
+ [
+  666,
+  true,
+  "Reg Cattermole"
+ ],
+ [
+  667,
+  true,
+  "Regulus Black"
+ ],
+ [
+  669,
+  true,
+  "Rufus Scrimgeour"
+ ],
+ [
+  670,
+  false,
+  "Salazar Slytherin"
+ ],
+ [
+  671,
+  true,
+  "Scabior"
+ ],
+ [
+  675,
+  true,
+  "Xenophilius Lovegood"
+ ],
+ [
+  676,
+  true,
+  "Yaxley"
+ ],
+ [
+  677,
+  true,
+  "Zacharias Smith"
+ ],
+ [
+  680,
+  false,
+  "Ron (ghoul)"
+ ],
+ [
+  682,
+  true,
+  "Waitress"
+ ],
+ [
+  684,
+  true,
+  "Lord Voldemort"
+ ],
+ [
+  686,
+  true,
+  "Ron (pyjamas)"
+ ],
+ [
+  687,
+  true,
+  "Neville (grey cardigan)"
+ ],
+ [
+  688,
+  true,
+  "Neville (pyjamas)"
+ ],
+ [
+  689,
+  true,
+  "Percy Weasley (green sweater)"
+ ],
+ [
+  694,
+  true,
+  "Sirius Black (prisoner)"
+ ],
+ [
+  695,
+  true,
+  "Walburga Black"
+ ],
+ [
+  696,
+  true,
+  "Xenophilius (disguised as Luna)"
+ ],
+ [
+  697,
+  true,
+  "Ron (disguised as Cattermole)"
+ ],
+ [
+  703,
+  true,
+  "Tonks (pink coat)"
+ ],
+ [
+  704,
+  true,
+  "Ron (winter clothes)"
+ ],
+ [
+  706,
+  true,
+  "Severus Snape (underpants)"
+ ],
+ [
+  709,
+  true,
+  "Thorfinn Rowle (workman)"
+ ],
+ [
+  710,
+  true,
+  "Petunia Dursley (summer dress)"
+ ],
+ [
+  716,
+  true,
+  "Neville (brown tank top)"
+ ],
+ [
+  719,
+  true,
+  "Neville (winter clothes)"
+ ],
+ [
+  721,
+  true,
+  "Parvati Patil (winter clothes)"
+ ],
+ [
+  722,
+  true,
+  "Ron (red sweater)"
+ ],
+ [
+  723,
+  true,
+  "Ollivander (tank top)"
+ ],
+ [
+  724,
+  true,
+  "Seamus Finnigan (winter clothes)"
+ ],
+ [
+  727,
+  true,
+  "Ron (underwear)"
+ ],
+ [
+  728,
+  true,
+  "Ron (wedding)"
+ ],
+ [
+  729,
+  true,
+  "Waitress 2"
+ ],
+ [
+  730,
+  true,
+  "Petunia Dursley (green coat)"
+ ],
+ [
+  731,
+  true,
+  "Seamus Finnigan (worn clothes)"
+ ],
+ [
+  734,
+  true,
+  "Snatcher"
+ ],
+ [
+  739,
+  true,
+  "Ron (green shirt)"
+ ],
+ [
+  742,
+  true,
+  "Neville (waiter)"
+ ],
+ [
+  743,
+  true,
+  "Xenophilius (wedding)"
+ ],
+ [
+  750,
+  false,
+  "Peeves"
+ ],
+ [
+  752,
+  true,
+  "Skeleton"
+ ]
+]

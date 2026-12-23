@@ -24,7 +24,7 @@ Les versions 0.1 et 0.2 sont disponibles. Les autres étapes sont des objectifs 
 
 ## 0.3 · Formats de moteurs en cours
 
-Première étape livrée en 0.2.1. Le lecteur Godot 4 couvre des tableaux et dictionnaires simples. Le moteur reconnaît le JSON préfixé par sa longueur et certaines propriétés numériques Unreal. Les tests de Ren’Py couvrent les protocoles 2 et 5. Les 13 entrées Hex restantes bénéficient de la lecture et de la saisie numériques par position. Les schémas propres aux jeux restent à établir.
+Première étape livrée en 0.2.1. Le lecteur Godot 4 couvre des tableaux et dictionnaires simples. Le moteur reconnaît le JSON préfixé par sa longueur et certaines propriétés numériques Unreal. Les tests de Ren’Py couvrent les protocoles 2 et 5. Les 11 entrées Hex restantes bénéficient de la lecture et de la saisie numériques par position. Les schémas propres aux jeux restent à établir.
 
 Les 33 indicateurs de progression de Spider-Man sont expérimentaux. Prochaine vérification sur des paires avant et après l’achat d’une seule compétence ou d’un seul type de jeton. L’association par quantité ou variation exige une correspondance unique et une confirmation.
 
@@ -47,8 +47,9 @@ Les 33 indicateurs de progression de Spider-Man sont expérimentaux. Prochaine v
 ## 0.6 · Profils binaires en cours depuis la 0.2.4
 
 - Disponible dans la 0.2.4 — [13 profils](docs/PROFILES.md), comparaison de valeurs entre deux copies, propriétés Remnant 2 simples et inspection des cartes mémoire PlayStation.
+- Disponible dans la 0.2.5 — pièces et personnages LEGO Harry Potter, duplication des emplacements Ōkami, propriétés booléennes Remnant 2 et repères personnels avec contrôle des octets voisins.
 - Avant de déclarer un champ vérifié, réunir des paires avant/après de la même version du jeu, vérifier sa position, ses bornes et le chargement de la copie en jeu. Garder les profils expérimentaux séparés des écrans dédiés.
-- Prochaines étapes — tables imbriquées de Remnant 2, séparation des 30 emplacements d’Ōkami HD et validation des compteurs LEGO sur plusieurs versions.
+- Prochaines étapes — tables imbriquées de Remnant 2, compteurs internes d’Ōkami HD et validation des profils restants sur plusieurs versions.
 
 ## 1.0 · Version stable
 

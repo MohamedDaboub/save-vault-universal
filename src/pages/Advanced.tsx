@@ -1,3 +1,4 @@
+import { GameFields } from "./GameFields";
 import { BinaryProfiles, identify } from "./BinaryProfiles";
 import { Dialog } from "@/components/ui/dialog";
 import { KeyRound } from "lucide-react";
@@ -701,6 +702,8 @@ export function Advanced(props: EditorProps) {
           <UniversalPanel {...props} />
         ) : doc.spider ? (
           <SpiderEditor {...props} />
+        ) : identify(doc) ? (
+          <GameFields {...props} />
         ) : (
           <Guided {...props} />
         )

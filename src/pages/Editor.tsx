@@ -1,4 +1,6 @@
-import {invalid} from "./Guided";
+import { GameFields } from "./GameFields";
+import { identify } from "./BinaryProfiles";
+import { invalid } from "./Guided";
 import { SpiderEditor } from "./SpiderEditor";
 import { FileValidation } from "./Validation";
 import { invoke } from "@tauri-apps/api/core";
@@ -51,7 +53,7 @@ import { L } from "@/lib/i18n";
 export type EditorProps = {
   comparisons?: Doc[];
   reset: number;
-  unlock:(password:string)=>Promise<boolean>;
+  unlock: (password: string) => Promise<boolean>;
   entry: (name: string) => void;
   doc: Doc;
   edits: Map<string, Edit>;
@@ -72,7 +74,8 @@ const path = (ptr: string) =>
           .slice(1)
           .map((s) => s.replace(/~1/g, "/").replace(/~0/g, "~"));
 let copied: { kind: Field["kind"]; value: string } | undefined;
-const human = (s: string) => s.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/[_-]+/g, " ");
+const human = (s: string) =>
+  s.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/[_-]+/g, " ");
 function groups(rows: Field[]) {
   const map = new Map<string, Field[]>();
   for (const f of rows) {
@@ -84,7 +87,11 @@ function groups(rows: Field[]) {
 }
 export function Editor(props: EditorProps) {
   const { doc, edits, change, commit, busy, back, reload, copies } = props;
-  const [special, showSpecial] = useState(!!doc.spider);
+  const profile =
+    native && !doc.screen && !doc.spider && doc.count > 0 && identify(doc);
+  const [special, showSpecial] = useState(
+    !!(doc.spider || profile) && !edits.has("@raw"),
+  );
   const [cards, showCards] = useState(false);
   const [clip, setClip] = useState(copied);
   const [sectionQuery, findSection] = useState("");
@@ -97,7 +104,7 @@ export function Editor(props: EditorProps) {
   const [result, set] = useState<Result>(),
     [failed, fail] = useState("");
   useEffect(() => {
-    if(special||advanced)return;
+    if (special || advanced) return;
     let stale = false;
     fail("");
     set(undefined);
@@ -117,7 +124,7 @@ export function Editor(props: EditorProps) {
       clearTimeout(timer);
       stale = true;
     };
-  }, [doc.revision, query, page, filter, section,special,advanced]);
+  }, [doc.revision, query, page, filter, section, special, advanced]);
   const pages = Math.ceil((result?.total ?? 0) / 60);
   return (
     <>
@@ -134,17 +141,26 @@ export function Editor(props: EditorProps) {
           <h2 className="truncate">{doc.game || doc.file}</h2>
           <p className="truncate" title={doc.path}>
             {doc.game && doc.file + " · "}
-            {doc.format} · {size(doc.size)} · {doc.count} {L("champs", "fields")}
+            {doc.format} · {size(doc.size)} · {doc.count}{" "}
+            {L("champs", "fields")}
           </p>
         </div>
         {native && (
           <>
             <Button
-              title={L("Afficher le fichier dans l’Explorateur", "Show file in Explorer")}
-              aria-label={L("Afficher le fichier dans l’Explorateur", "Show file in Explorer")}
+              title={L(
+                "Afficher le fichier dans l’Explorateur",
+                "Show file in Explorer",
+              )}
+              aria-label={L(
+                "Afficher le fichier dans l’Explorateur",
+                "Show file in Explorer",
+              )}
               size="icon"
               onClick={() =>
-                invoke("reveal_save", { revision: doc.revision }).catch((e) => toast.error(String(e)))
+                invoke("reveal_save", { revision: doc.revision }).catch((e) =>
+                  toast.error(String(e)),
+                )
               }
             >
               <FolderOpen size={17} />
@@ -168,7 +184,7 @@ export function Editor(props: EditorProps) {
       </div>
       {native && <FileValidation doc={doc} dirty={!!edits.size} />}
       <div className="view-switch">
-        {doc.spider && (
+        {(doc.spider || profile) && (
           <button
             aria-pressed={special}
             onClick={() => {
@@ -176,7 +192,7 @@ export function Editor(props: EditorProps) {
               showSpecial(true);
             }}
           >
-            Spider-Man
+            {doc.spider ? "Spider-Man" : profile}
           </button>
         )}
         <button
@@ -224,7 +240,11 @@ export function Editor(props: EditorProps) {
         </p>
       )}
       {special ? (
-        <SpiderEditor {...props} />
+        doc.spider ? (
+          <SpiderEditor {...props} />
+        ) : (
+          <GameFields {...props} />
+        )
       ) : advanced ? (
         <Advanced {...props} />
       ) : (
@@ -253,7 +273,9 @@ export function Editor(props: EditorProps) {
                   {L("Tout", "All")} <span>{doc.count}</span>
                 </button>
                 {Object.entries(doc.sections)
-                  .filter(([name]) => name.toLowerCase().includes(sectionQuery.toLowerCase()))
+                  .filter(([name]) =>
+                    name.toLowerCase().includes(sectionQuery.toLowerCase()),
+                  )
                   .map(([name, n]) => {
                     const prefix = "/" + name + "/";
                     return (
@@ -265,7 +287,8 @@ export function Editor(props: EditorProps) {
                           setPage(0);
                         }}
                       >
-                        {path("/" + name)[0] || L("Sans nom", "Untitled")} <span>{n}</span>
+                        {path("/" + name)[0] || L("Sans nom", "Untitled")}{" "}
+                        <span>{n}</span>
                       </button>
                     );
                   })}
@@ -278,7 +301,10 @@ export function Editor(props: EditorProps) {
               <input
                 aria-label={L("Rechercher un champ", "Search fields")}
                 value={query}
-                placeholder={L("Rechercher un champ, une valeur…", "Search for a field or value…")}
+                placeholder={L(
+                  "Rechercher un champ, une valeur…",
+                  "Search for a field or value…",
+                )}
                 onChange={(e) => {
                   search(e.target.value);
                   setPage(0);
@@ -300,8 +326,12 @@ export function Editor(props: EditorProps) {
               <option value="bool">{L("Booléens", "Booleans")}</option>
               <optgroup label={L("Accès rapide", "Quick filters")}>
                 <option value="quick-money">{L("Monnaies", "Currency")}</option>
-                <option value="quick-stats">{L("Statistiques", "Stats")}</option>
-                <option value="quick-level">{L("Progression", "Progress")}</option>
+                <option value="quick-stats">
+                  {L("Statistiques", "Stats")}
+                </option>
+                <option value="quick-level">
+                  {L("Progression", "Progress")}
+                </option>
               </optgroup>
             </select>
             <Button
@@ -309,7 +339,10 @@ export function Editor(props: EditorProps) {
               aria-label={L("Modifier en groupe", "Bulk edit")}
               title={L("Modifier en groupe", "Bulk edit")}
               disabled={
-                busy || !result?.rows.some((f) => !f.locked && !f.choices?.length && f.kind === "number")
+                busy ||
+                !result?.rows.some(
+                  (f) => !f.locked && !f.choices?.length && f.kind === "number",
+                )
               }
               onClick={() => showBulk(true)}
             >
@@ -336,20 +369,32 @@ export function Editor(props: EditorProps) {
                 </Button>
               </div>
             )}
-            <Button variant="primary" onClick={commit} disabled={!edits.size || busy}>
+            <Button
+              variant="primary"
+              onClick={commit}
+              disabled={!edits.size || busy}
+            >
               <Save size={16} />
-              {native ? L("Enregistrer", "Save") : L("Exporter", "Export")} ({edits.size})
+              {native ? L("Enregistrer", "Save") : L("Exporter", "Export")} (
+              {edits.size})
             </Button>
           </div>
           {bulk && result && (
-            <Bulk rows={result.rows} close={() => showBulk(false)} change={change} edits={edits} />
+            <Bulk
+              rows={result.rows}
+              close={() => showBulk(false)}
+              change={change}
+              edits={edits}
+            />
           )}
           {failed ? (
             <p role="alert">{failed}</p>
           ) : !result ? (
             <p role="status">{L("Lecture en cours…", "Reading…")}</p>
           ) : !result.total ? (
-            <div className="empty">{L("Aucun champ trouvé.", "No matching field.")}</div>
+            <div className="empty">
+              {L("Aucun champ trouvé.", "No matching field.")}
+            </div>
           ) : (
             <div className={cards ? "record-grid" : "sheet record-list"}>
               {groups(result.rows).map(([parent, items]) => {
@@ -363,63 +408,95 @@ export function Editor(props: EditorProps) {
                     f.value.length < 90 &&
                     f.value,
                 );
-                const current = items.find((f) => f.pointer.endsWith("/CurrentCount")),
+                const current = items.find((f) =>
+                    f.pointer.endsWith("/CurrentCount"),
+                  ),
                   max = items.find((f) => f.pointer.endsWith("/MaxCount"));
-                const read = (f?: Field) => (f ? Number(edits.get(f.pointer)?.value ?? f.value) : NaN);
+                const read = (f?: Field) =>
+                  f ? Number(edits.get(f.pointer)?.value ?? f.value) : NaN;
                 const total = items.filter((f) => !f.locked).length;
                 const title =
-                  label?.value || human((grouped ? names[names.length - 2] : index) || doc.game || doc.file);
+                  label?.value ||
+                  human(
+                    (grouped ? names[names.length - 2] : index) ||
+                      doc.game ||
+                      doc.file,
+                  );
                 return (
                   <section className="record" key={parent}>
                     {(cards || parent) && (
                       <div className="record-heading">
-                        <span className="record-key">{grouped ? "#" + index : <Layers3 size={15} />}</span>
+                        <span className="record-key">
+                          {grouped ? "#" + index : <Layers3 size={15} />}
+                        </span>
                         <div className="min-w-0 grow">
                           <strong className="truncate block" title={parent}>
                             {title}
                           </strong>
-                          {cards && parent && <small className="block truncate">{names.join(" / ")}</small>}
+                          {cards && parent && (
+                            <small className="block truncate">
+                              {names.join(" / ")}
+                            </small>
+                          )}
                         </div>
                         <small>
-                          {total} / {items.length} {L("modifiables", "editable")}
+                          {total} / {items.length}{" "}
+                          {L("modifiables", "editable")}
                         </small>
                       </div>
                     )}
-                    {cards && Number.isFinite(read(current)) && read(max) > 0 && (
-                      <div className="record-progress">
-                        <progress
-                          value={Math.max(0, read(current))}
-                          max={read(max)}
-                          aria-label={L("Progression", "Progress")}
-                        />
-                        <span>
-                          {read(current)} / {read(max)}
-                        </span>
-                      </div>
-                    )}
+                    {cards &&
+                      Number.isFinite(read(current)) &&
+                      read(max) > 0 && (
+                        <div className="record-progress">
+                          <progress
+                            value={Math.max(0, read(current))}
+                            max={read(max)}
+                            aria-label={L("Progression", "Progress")}
+                          />
+                          <span>
+                            {read(current)} / {read(max)}
+                          </span>
+                        </div>
+                      )}
                     {items.map((f) => {
                       const parts = path(f.pointer),
                         key = parts.pop() || L("Valeur", "Value"),
                         edit = edits.get(f.pointer),
                         val = edit?.value ?? f.value;
-                      const Kind = f.kind === "number" ? Hash : f.kind === "bool" ? ToggleLeft : Type;
+                      const Kind =
+                        f.kind === "number"
+                          ? Hash
+                          : f.kind === "bool"
+                            ? ToggleLeft
+                            : Type;
                       const canStep =
                         f.kind === "number" &&
                         Number.isSafeInteger(Number(val)) &&
                         !f.locked &&
                         !f.choices?.length &&
                         val !== "";
-                      const options = f.choices?.length && f.choices.includes(val) ? f.choices : null;
+                      const options =
+                        f.choices?.length && f.choices.includes(val)
+                          ? f.choices
+                          : null;
                       const props = {
                         "aria-label": f.pointer || key,
                         value: val,
                         disabled: busy || f.locked,
                         onChange: (
-                          e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>,
+                          e: React.ChangeEvent<
+                            | HTMLInputElement
+                            | HTMLSelectElement
+                            | HTMLTextAreaElement
+                          >,
                         ) => change(f, e.target.value),
                       };
                       return (
-                        <div key={f.pointer} className={cn("field-row", edit && "changed")}>
+                        <div
+                          key={f.pointer}
+                          className={cn("field-row", edit && "changed")}
+                        >
                           <div className="field-key min-w-0" title={f.pointer}>
                             <Kind size={14} />
                             <strong>{human(key)}</strong>
@@ -430,8 +507,12 @@ export function Editor(props: EditorProps) {
                               <button
                                 aria-label={"− " + key}
                                 className="icon"
-                                disabled={busy || !Number.isSafeInteger(Number(val) - 1)}
-                                onClick={() => change(f, String(Number(val) - 1))}
+                                disabled={
+                                  busy || !Number.isSafeInteger(Number(val) - 1)
+                                }
+                                onClick={() =>
+                                  change(f, String(Number(val) - 1))
+                                }
                               >
                                 <Minus size={14} />
                               </button>
@@ -449,21 +530,29 @@ export function Editor(props: EditorProps) {
                                   <option key={v}>{v}</option>
                                 ))}
                               </select>
-                            ) : f.kind === "text" && (f.value.length > 60 || f.value.includes("\n")) ? (
+                            ) : f.kind === "text" &&
+                              (f.value.length > 60 ||
+                                f.value.includes("\n")) ? (
                               <textarea {...props} className="field-input" />
                             ) : (
                               <input
                                 {...props}
                                 className="field-input"
-                                inputMode={f.kind === "number" ? "decimal" : "text"}
+                                inputMode={
+                                  f.kind === "number" ? "decimal" : "text"
+                                }
                               />
                             )}
                             {cards && canStep && (
                               <button
                                 aria-label={"+ " + key}
                                 className="icon"
-                                disabled={busy || !Number.isSafeInteger(Number(val) + 1)}
-                                onClick={() => change(f, String(Number(val) + 1))}
+                                disabled={
+                                  busy || !Number.isSafeInteger(Number(val) + 1)
+                                }
+                                onClick={() =>
+                                  change(f, String(Number(val) + 1))
+                                }
                               >
                                 <Plus size={14} />
                               </button>
@@ -477,25 +566,35 @@ export function Editor(props: EditorProps) {
                               onClick={() => {
                                 copied = { kind: f.kind, value: val };
                                 setClip(copied);
-                                void navigator.clipboard.writeText(val).catch(() => {});
-                                toast.success(L("Valeur copiée", "Value copied"));
+                                void navigator.clipboard
+                                  .writeText(val)
+                                  .catch(() => {});
+                                toast.success(
+                                  L("Valeur copiée", "Value copied"),
+                                );
                               }}
                             >
                               <Copy size={14} />
                             </button>
-                            {clip && !f.locked && clip.kind === f.kind && clip.value !== val && (
-                              <button
-                                className="icon"
-                                disabled={busy}
-                                title={L("Coller la valeur", "Paste value")}
-                                aria-label={L("Coller ", "Paste ") + key}
-                                onClick={() => change(f, clip.value)}
-                              >
-                                <ClipboardPaste size={14} />
-                              </button>
-                            )}
+                            {clip &&
+                              !f.locked &&
+                              clip.kind === f.kind &&
+                              clip.value !== val && (
+                                <button
+                                  className="icon"
+                                  disabled={busy}
+                                  title={L("Coller la valeur", "Paste value")}
+                                  aria-label={L("Coller ", "Paste ") + key}
+                                  onClick={() => change(f, clip.value)}
+                                >
+                                  <ClipboardPaste size={14} />
+                                </button>
+                              )}
                             {f.locked ? (
-                              <Lock aria-label={L("Lecture seule", "Read only")} size={15} />
+                              <Lock
+                                aria-label={L("Lecture seule", "Read only")}
+                                size={15}
+                              />
                             ) : edit ? (
                               <button
                                 className="icon"
@@ -557,9 +656,19 @@ export function Review({
         {Array.from(edits.values()).map(({ field: f, value: v }) => (
           <div key={f.pointer} className="review">
             <div className="min-w-0 break-all max-h-56 overflow-auto">
-              {f.range&&<small className="block">{L("Limites","Limits")} · {f.range.join(" – ")}</small>}
-              {invalid(f,v)&&<span role="alert" className="text-red-500">{L("Valeur invalide","Invalid value")}</span>}
-              <strong>{path(f.pointer).join(" › ") || L("Valeur", "Value")}</strong>
+              {f.range && (
+                <small className="block">
+                  {L("Limites", "Limits")} · {f.range.join(" – ")}
+                </small>
+              )}
+              {invalid(f, v) && (
+                <span role="alert" className="text-red-500">
+                  {L("Valeur invalide", "Invalid value")}
+                </span>
+              )}
+              <strong>
+                {path(f.pointer).join(" › ") || L("Valeur", "Value")}
+              </strong>
               <p>
                 {f.value || "« »"} <ArrowRight size={14} className="inline" />{" "}
                 <b className="text-accent-soft">{v || "« »"}</b>
@@ -584,7 +693,14 @@ export function Review({
         <Button disabled={busy} onClick={close}>
           {L("Retour", "Back")}
         </Button>
-        <Button variant="primary" disabled={busy||Array.from(edits.values()).some(e=>invalid(e.field,e.value))} onClick={save}>
+        <Button
+          variant="primary"
+          disabled={
+            busy ||
+            Array.from(edits.values()).some((e) => invalid(e.field, e.value))
+          }
+          onClick={save}
+        >
           {native
             ? L("Confirmer et enregistrer", "Confirm and save")
             : L("Télécharger la copie", "Download copy")}
@@ -612,7 +728,9 @@ export function Backups({
     <>
       <div className="editor-head">
         <h2 className="truncate flex-1">{doc.file}</h2>
-        <Button onClick={edit}>{L("Retour à l’éditeur", "Back to editor")}</Button>
+        <Button onClick={edit}>
+          {L("Retour à l’éditeur", "Back to editor")}
+        </Button>
       </div>
       <p className="notice">
         {native
@@ -650,7 +768,9 @@ export function Backups({
         {doc.versions.map((v) => (
           <div className="review" key={v.key}>
             <div className="min-w-0 break-all">
-              <strong>{v.name || L("Copie automatique", "Automatic backup")}</strong>
+              <strong>
+                {v.name || L("Copie automatique", "Automatic backup")}
+              </strong>
               <p>
                 {date(v.when)} · {size(v.size)}
               </p>
@@ -663,7 +783,9 @@ export function Backups({
         ))}
       </div>
       {!doc.versions.length && (
-        <div className="empty">{L("Aucune copie pour ce fichier.", "No backups for this file.")}</div>
+        <div className="empty">
+          {L("Aucune copie pour ce fichier.", "No backups for this file.")}
+        </div>
       )}
       {target && (
         <Dialog
@@ -680,7 +802,9 @@ export function Backups({
           onOpenChange={() => setTarget(undefined)}
         >
           <div className="actions">
-            <Button onClick={() => setTarget(undefined)}>{L("Annuler", "Cancel")}</Button>
+            <Button onClick={() => setTarget(undefined)}>
+              {L("Annuler", "Cancel")}
+            </Button>
             <Button
               variant="primary"
               disabled={disabled}
@@ -710,7 +834,9 @@ function Bulk({
 }) {
   const [checked, select] = useState<string[]>([]),
     [value, type] = useState("");
-  const eligible = rows.filter((f) => f.kind === "number" && !f.locked && !f.choices?.length);
+  const eligible = rows.filter(
+    (f) => f.kind === "number" && !f.locked && !f.choices?.length,
+  );
   return (
     <Dialog
       open
@@ -738,10 +864,16 @@ function Bulk({
               type="checkbox"
               checked={checked.includes(f.pointer)}
               onChange={(e) =>
-                select(e.target.checked ? [...checked, f.pointer] : checked.filter((k) => k !== f.pointer))
+                select(
+                  e.target.checked
+                    ? [...checked, f.pointer]
+                    : checked.filter((k) => k !== f.pointer),
+                )
               }
             />
-            <span className="grow break-all">{path(f.pointer).join(" › ")}</span>
+            <span className="grow break-all">
+              {path(f.pointer).join(" › ")}
+            </span>
             <b>{edits.get(f.pointer)?.value ?? f.value}</b>
           </label>
         ))}
@@ -750,9 +882,12 @@ function Bulk({
         <Button onClick={close}>{L("Annuler", "Cancel")}</Button>
         <Button
           variant="primary"
-          disabled={!checked.length || !value.trim() || !Number.isFinite(Number(value))}
+          disabled={
+            !checked.length || !value.trim() || !Number.isFinite(Number(value))
+          }
           onClick={() => {
-            for (const f of eligible) if (checked.includes(f.pointer)) change(f, value.trim());
+            for (const f of eligible)
+              if (checked.includes(f.pointer)) change(f, value.trim());
             close();
           }}
         >

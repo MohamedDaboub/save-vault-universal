@@ -4,6 +4,7 @@ use std::{collections::HashMap, sync::Arc};
 use universal_save_editor::tree::{self, Backend, TreeDoc};
 #[derive(Debug, Clone, Copy)]
 enum Kind {
+    Flag,
     Bool,
     I32,
     I64,
@@ -32,6 +33,7 @@ impl Backend for Fields {
         for (i, v) in changes {
             let &(p, k) = self.1.get(*i).ok_or("index")?;
             let bytes = match k {
+                Kind::Flag => vec![v.as_bool().ok_or("flag")? as u8],
                 Kind::Bool => (v.as_bool().ok_or("bool")? as u32).to_le_bytes().to_vec(),
                 Kind::I32 => (tree::int_in(v, i32::MIN as i128, i32::MAX as i128, "i32")? as i32)
                     .to_le_bytes()
@@ -68,10 +70,14 @@ struct Index {
 }
 impl Index {
     fn field(&mut self, b: &[u8], p: usize, k: Kind, path: String) -> Option<Value> {
-        let x = word(b, p)?;
+        let x = if matches!(k, Kind::Flag) {
+            u32::from(*b.get(p)?)
+        } else {
+            word(b, p)?
+        };
         let val = match k {
-            Kind::Bool if x <= 1 => json!(x == 1),
-            Kind::Bool => return None,
+            Kind::Bool | Kind::Flag if x <= 1 => json!(x == 1),
+            Kind::Bool | Kind::Flag => return None,
             Kind::I32 => json!(x as i32),
             Kind::U32 => json!(x),
             Kind::I64 => json!(i64::from_le_bytes(b.get(p..p + 8)?.try_into().ok()?)),
@@ -323,7 +329,7 @@ pub fn remnant(b: &[u8]) -> Option<TreeDoc> {
     let id = |pos| u16::from_le_bytes([b[pos], b[pos + 1]]) as usize;
     let mut view = json!({"Remnant 2":{}});
     let mut index = Index::default();
-    while p + 17 <= objects {
+    while p + 16 <= objects {
         let at = p;
         p += 1;
         let Some(key) = table.get(id(at)) else {
@@ -336,6 +342,7 @@ pub fn remnant(b: &[u8]) -> Option<TreeDoc> {
             continue;
         }
         let (kind, n) = match table.get(id(at + 2)).map(String::as_str) {
+            Some("BoolProperty") if b[at + 12] <= 1 => (Kind::Flag, 0),
             Some("IntProperty") => (Kind::I32, 4),
             Some("UInt32Property") => (Kind::U32, 4),
             Some("FloatProperty") => (Kind::F32, 4),
@@ -343,18 +350,23 @@ pub fn remnant(b: &[u8]) -> Option<TreeDoc> {
             Some("DoubleProperty") => (Kind::F64, 8),
             _ => continue,
         };
-        let next = at + 13 + n;
+        let flag = matches!(kind, Kind::Flag);
+        let next = if flag { at + 14 } else { at + 13 + n };
         if next + 2 > objects
             || word(b, at + 4)? != n as u32
             || word(b, at + 8)? != 0
-            || b[at + 12] != 0
+            || b[at + if flag { 13 } else { 12 }] != 0
             || id(next) >= count
         {
             continue;
         }
         let label = format!("{key} @ {at:08X}");
-        view["Remnant 2"][&label] =
-            index.field(b, at + 13, kind, tree::child("/Remnant 2", &label))?;
+        view["Remnant 2"][&label] = index.field(
+            b,
+            at + if flag { 12 } else { 13 },
+            kind,
+            tree::child("/Remnant 2", &label),
+        )?;
         if index.slots.len() > 50000 {
             return None;
         }
@@ -378,12 +390,20 @@ fn remnant_names_and_bounds() {
     b.extend([1, 0, 2, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0]);
     let value = b.len();
     b.extend(1337i32.to_le_bytes());
+    let flag = b.len();
+    b.extend([3, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0]);
     b.extend([0, 0]);
     let obj = b.len() + 8;
     b.extend([0; 4]);
     let names = b.len() + 8;
-    b.extend(3u32.to_le_bytes());
-    for key in ["None", "Quantity", "IntProperty"] {
+    b.extend(5u32.to_le_bytes());
+    for key in [
+        "None",
+        "Quantity",
+        "IntProperty",
+        "Unlocked",
+        "BoolProperty",
+    ] {
         string(&mut b, key)
     }
     b[header..header + 8].copy_from_slice(&names.to_le_bytes());
@@ -408,11 +428,15 @@ fn remnant_names_and_bounds() {
         .next()
         .unwrap();
     t.set(&format!("/Remnant 2/{k}"), json!(42)).unwrap();
+    t.set(&format!("/Remnant 2/Unlocked @ {flag:08X}"), json!(false))
+        .unwrap();
     let out = t.to_bytes().unwrap();
     let mut expected = b.clone();
+    expected[flag + 12] = 0;
     expected[value..value + 4].copy_from_slice(&42i32.to_le_bytes());
     assert_eq!(out, expected);
     assert!(remnant(&out).is_some());
+    b[flag + 13] = 1;
     b[value - 1] = 1;
     assert!(remnant(&b).is_none());
 }

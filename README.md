@@ -4,10 +4,10 @@
 
 [Télécharger la version Windows x64](https://github.com/MohamedDaboub/save-vault-universal/releases/latest) · [Feuille de route](ROADMAP.md)
 
-## Version officielle 0.2 · build 0.2.4
+## Version officielle 0.2 · build 0.2.5
 
-- **Mode avancé → Profils de jeu** propose [13 profils binaires expérimentaux](docs/PROFILES.md). Localisez une valeur, comparez deux copies et contrôlez les octets avant de préparer une modification. Les suggestions de ressources ne garantissent pas la signification d’une position.
-- **Remnant 2** affiche les propriétés numériques simples reconnues par leur nom. Les cartes PlayStation indiquent les blocs occupés par la partie sur PS1 et le premier cluster du fichier sur PS2.
+- [Détection automatique et profils](docs/PROFILES.md) · LEGO Harry Potter Collection sur Steam détecte les pièces et les briques dorées. Les années 5 à 7 proposent 223 personnages. Remnant 2 présente les valeurs numériques et booléennes reconnues. Ōkami HD permet de dupliquer un des 30 emplacements dans un nouveau fichier.
+- Pour les fichiers binaires sans schéma, confirmez une position dans **Mode avancé → Profils de jeu** et mémorisez-la sur ce PC. L’application relit la valeur si la taille et les octets voisins correspondent. Vérifiez le résultat sur une copie.
 
 - **Windows x64** · choisissez l’installeur EXE en français ou anglais, le paquet MSI pour Windows Installer, ou le portable sans installation. Utilisez un seul type d’installation. La mise à jour intégrée cible l’installeur EXE. Pour une installation gérée par MSI, désactivez la vérification au démarrage et mettez à jour avec le MSI.
 - [842 nouvelles entrées et six nouveaux écrans pour des formats précédemment hexadécimaux](docs/COMPARAISON.md). Le moteur Universal est fixé à la révision `b0b1120c`.
@@ -23,7 +23,7 @@
 
 ## Ouvrir une partie
 
-1. Lancez **SaveVault-Universal-0.2.4.exe** à la racine. Le bouton **Essayer un exemple** ouvre un fichier JSON indépendant de vos jeux.
+1. Lancez **SaveVault-Universal-0.2.5.exe** à la racine. Le bouton **Essayer un exemple** ouvre un fichier JSON indépendant de vos jeux.
 2. Fermez le jeu avant toute modification. Gardez une copie externe pour les parties importantes. Réservez les modifications aux parties hors ligne.
 3. Dans **Bibliothèque**, choisissez une sauvegarde locale ou une installation Steam ou Epic. Dans **Jeux compatibles**, recherchez les entrées Universal avec Ctrl + K. Vous pouvez aussi choisir directement **Ouvrir un fichier** avec Ctrl + O.
 4. Filtrez les champs ou choisissez une section. Le cadenas signale les valeurs en lecture seule. La flèche à droite annule un changement.
@@ -57,7 +57,7 @@ Le **Guide d’utilisation** et la **Feuille de route** sont accessibles depuis 
 
 ## Couverture et limites
 
-- Le catalogue versionné contient 1659 entrées. SaveVault en classe 1614 avec écran dédié, 32 avec valeurs nommées et 13 en hexadécimal. Certaines entrées correspondent à des variantes ou types de fichiers d’un même titre. La compatibilité dépend du fichier et de la version du jeu.
+- Le catalogue versionné contient 1659 entrées. SaveVault en classe 1615 avec écran dédié, 33 avec valeurs nommées et 11 en hexadécimal. Certaines entrées correspondent à des variantes ou types de fichiers d’un même titre. La compatibilité dépend du fichier et de la version du jeu.
 - L’éditeur principal ouvre un fichier ordinaire de 512 Mio maximum. Il indexe jusqu’à 250 000 valeurs sur 128 niveaux et affiche 60 lignes par page. Les textes de plus de 64 Kio sont abrégés et verrouillés. Un fichier sans valeurs nommées peut être consulté en mode avancé.
 - Les sections sont déduites des groupes de premier niveau du fichier. Les noms et certaines descriptions viennent du jeu ou du moteur et peuvent conserver leur langue d’origine. Certaines erreurs du moteur restent en français.
 - Les fichiers de jeu restent sur l’appareil. Les jaquettes locales sont prioritaires. Sur Windows, les titres du catalogue et les jeux reconnus peuvent être recherchés par titre sur Steam, GOG et Epic via EGData. Le titre envoyé ne contient pas le chemin de sauvegarde. Les résultats sont mis en cache et la recherche en ligne peut être désactivée. Les dossiers personnalisés sans identifiant nécessitent une recherche manuelle. Les fichiers récents sont limités à six pour la session. Le thème, les favoris et la vue sont conservés localement.
@@ -101,7 +101,7 @@ Après compilation du portable Windows, `node tests/binary.mjs` vérifie la sais
 
 L’anglais est la langue initiale. Un choix de langue déjà enregistré reste prioritaire. Après configuration du dépôt de mises à jour, la recherche au démarrage est désactivable. L’installation demande toujours une intervention.
 
-- Le module d’édition binaire interprète les valeurs à la position sélectionnée en petit-boutiste. Sélectionnez le format, saisissez la valeur et cliquez sur **Appliquer**. Les modifications restent en attente jusqu’à validation. Les 13 entrées Hex ne disposent pas encore d’un schéma complet.
+- Le module d’édition binaire interprète les valeurs à la position sélectionnée en petit-boutiste. Sélectionnez le format, saisissez la valeur et cliquez sur **Appliquer**. Les modifications restent en attente jusqu’à validation. Les 11 entrées Hex ne disposent pas encore d’un schéma complet.
 - Godot 4 accepte des dictionnaires et tableaux simples de `store_var`. Les nombres et booléens sont modifiables. Les chaînes sont conservées. Les objets et conteneurs typés restent exclus.
 - Le JSON précédé de sa taille sur quatre octets est pris en charge, notamment pour des formats personnalisés de type Unity. Le lecteur de secours Unreal recherche les propriétés numériques balisées quand le fichier reste binaire. Les tests de Ren’Py couvrent les protocoles 2 et 5.
 - Le catalogue embarque 81 associations Steam supplémentaires. Les images nécessitent une connexion ou une jaquette locale.
@@ -138,12 +138,12 @@ Pour vérifier localement les fichiers DAT1, définissez `DAT1_SAMPLES` sur un d
 
 ## Versions Windows et mises à jour
 
-La version affichée 0.2 correspond à 0.2.4. Le dépôt de mises à jour officiel est `MohamedDaboub/save-vault-universal`. Le [module de mise à jour Tauri](https://v2.tauri.app/plugin/updater/) vérifie la signature de l’installeur NSIS Windows x64. Cette signature est distincte de la signature Windows Authenticode. L’installation depuis la version portable lance aussi l’installeur et laisse le fichier portable à son emplacement.
+La version affichée 0.2 correspond à 0.2.5. Le dépôt de mises à jour officiel est `MohamedDaboub/save-vault-universal`. Le [module de mise à jour Tauri](https://v2.tauri.app/plugin/updater/) vérifie la signature de l’installeur NSIS Windows x64. Cette signature est distincte de la signature Windows Authenticode. L’installation depuis la version portable lance aussi l’installeur et laisse le fichier portable à son emplacement.
 
 1. Conservez une copie sécurisée hors du dépôt de `%USERPROFILE%\.tauri\savevault-universal.key` et du fichier public associé. La clé publique est intégrée dans `src-tauri/tauri.conf.json`. Gardez la même paire pour toute la série. La compilation accepte aussi `TAURI_SIGNING_PRIVATE_KEY` et `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`. Ne publiez jamais la clé privée.
-2. Pour un essai sans dépôt, `npm run release` produit un installeur et son fichier .sig dans `release/local-0.2.4/`. Renseignez ensuite le dépôt public dans Paramètres pour contrôler les mises à jour.
+2. Pour un essai sans dépôt, `npm run release` produit un installeur et son fichier .sig dans `release/local-0.2.5/`. Renseignez ensuite le dépôt public dans Paramètres pour contrôler les mises à jour.
 3. Pour une distribution, lancez `npm run release -- propriétaire/dépôt` avec le vrai nom GitHub. Le programme mémorise ce dépôt par défaut. La commande prépare les fichiers localement, sans envoi.
-4. Créez une release GitHub publique stable, avec le tag exact `v0.2.4`. Joignez les fichiers de `release/v0.2.4/` sans les renommer, y compris `latest.json`. Fournissez également les sources et mentions requises par les licences.
+4. Créez une release GitHub publique stable, avec le tag exact `v0.2.5`. Joignez les fichiers de `release/v0.2.5/` sans les renommer, y compris `latest.json`. Fournissez également les sources et mentions requises par les licences.
 5. Pour la suite, augmentez la version dans package.json, package-lock.json, src-tauri/Cargo.toml et src-tauri/tauri.conf.json. Actualisez le titre et les libellés de version, puis répétez la génération et la publication avec le nouveau tag. Vérifiez depuis Paramètres sur la version précédente. L’utilisateur choisit quand installer après avoir enregistré ses brouillons.
 
 ## Provenance

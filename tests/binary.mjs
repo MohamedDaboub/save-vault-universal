@@ -77,8 +77,37 @@ await writeFile(f, original);
 const remnant = remnantFixture(),
   second = resolve(dir, "slot-remnant.sav");
 await writeFile(second, remnant.file);
+// A synthetic years 5–7 slot with a single balance and a non-empty tail.
+function fnv(data) {
+  let n = -1;
+  for (const byte of data) n = Math.imul(n, 0x1000193) ^ byte;
+  return ~n >>> 0;
+}
+const hp = Buffer.alloc(0x546b0);
+hp.writeUInt32LE(1);
+hp.writeUInt32LE(0x54690, 8);
+hp.writeUInt32LE(0x54690, 12);
+hp.writeUInt32LE(1, 32);
+hp.writeUInt32LE(0x500, 48);
+hp.writeBigUInt64LE(123456n, 48 + 0x1a78);
+hp[hp.length - 1] = 37;
+hp.writeUInt32LE(fnv(hp.subarray(36, 40)), 40);
+hp.writeUInt32LE(fnv(hp.subarray(48, 48 + 0x54660)), 44);
+hp.writeUInt32LE(crc32(hp.subarray(32)), 4);
+const slot = resolve(dir, "HP2Slot0");
+await writeFile(slot, hp);
+const okami = Buffer.alloc(30 * 0x172a0);
+okami.fill(0x31, 0, 0x172a0);
+await writeFile(resolve(dir, "OKAMI"), okami);
+const fixture = process.env.TEST_HP
+  ? "HP2Slot0"
+  : process.env.TEST_OKAMI
+    ? "OKAMI"
+    : process.env.TEST_REMNANT
+      ? "slot-remnant.sav"
+      : "slot-preview.save";
 const port = 20000 + Math.floor(Math.random() * 25000);
-const app = spawn(resolve("SaveVault-Universal-0.2.4.exe"), [], {
+const app = spawn(resolve("SaveVault-Universal-0.2.5.exe"), [], {
   windowsHide: true,
   env: {
     ...process.env,
@@ -124,20 +153,44 @@ try {
   await p.locator(".hero").waitFor();
 
   await p.getByRole("button", { name: "Éditeur", exact: true }).click();
-  await p
-    .getByPlaceholder("Filtrer les fichiers…")
-    .fill(process.env.TEST_REMNANT ? "slot-remnant.sav" : "slot-preview.save");
-  await p
-    .locator(".file-choice")
-    .filter({
-      hasText: process.env.TEST_REMNANT
-        ? "slot-remnant.sav"
-        : "slot-preview.save",
-    })
-    .first()
-    .click();
+  await p.getByPlaceholder("Filtrer les fichiers…").fill(fixture);
+  await p.locator(".file-choice").filter({ hasText: fixture }).first().click();
 
-  if (process.env.TEST_REMNANT) {
+  if (process.env.TEST_HP) {
+    const studs = p.getByLabel("/Collection/Studs", { exact: true });
+    await expect(studs).toHaveValue("123456");
+    await studs.fill("500000");
+    await p.getByRole("button", { name: "Personnages", exact: true }).click();
+    await p
+      .getByPlaceholder("Rechercher…", { exact: true })
+      .fill("Hagrid #115");
+    await p.getByRole("button", { name: "Débloquer", exact: true }).click();
+    await p
+      .getByRole("button", { name: "Enregistrer (2)", exact: true })
+      .click();
+    await p.getByText("Confirmer et enregistrer").click();
+    await expect
+      .poll(async () => !(await readFile(slot)).equals(hp))
+      .toBe(true);
+    const saved = await readFile(slot);
+    expect(saved.readUInt32LE(4)).toBe(crc32(saved.subarray(32)));
+    expect(saved.readUInt32LE(44)).toBe(fnv(saved.subarray(48, 48 + 0x54660)));
+    expect(saved.readUInt32LE(40)).toBe(fnv(saved.subarray(36, 40)));
+    expect(saved.readBigUInt64LE(48 + 0x1a78)).toBe(500000n);
+    expect(saved[48 + 0x377c + 0x74 + 115]).toBe(1);
+    expect(saved[48 + 0x1a80]).toBe(1);
+    expect(saved[saved.length - 1]).toBe(37);
+    console.log(
+      "Steam HP2 · auto detection, studs, character, progress, checksums OK",
+    );
+  } else if (process.env.TEST_OKAMI) {
+    await expect(p.getByText(/30 emplacements détectés/)).toBeVisible();
+    await expect(p.getByLabel("Destination").locator("option")).toHaveCount(30);
+    await expect(
+      p.getByText("Dupliquer dans un nouveau fichier"),
+    ).toBeEnabled();
+    console.log("OKAMI · 30 records detected OK");
+  } else if (process.env.TEST_REMNANT) {
     await p
       .getByLabel(/Quantity @/)
       .first()
@@ -193,6 +246,16 @@ try {
     await expect(stage).toBeDisabled();
     await p.getByPlaceholder("Nouvelle valeur").fill("500");
     await expect(stage).toBeDisabled();
+    await p.getByLabel(/J’ai vérifié cette position/).check();
+    await p.getByText("Mémoriser pour ce fichier").click();
+    const mapped = p.getByRole("button", { name: /Pièces LEGO · 12345678/ });
+    await expect(mapped).toBeVisible();
+    await profiles.selectOption({ label: "Dead Rising 3" });
+    await expect(mapped).toHaveCount(0);
+    await profiles.selectOption({ label: "LEGO Worlds" });
+    await mapped.click();
+    await expect(amount).toHaveValue("12345678");
+    await p.getByPlaceholder("Nouvelle valeur").fill("500");
     await p.getByLabel(/J’ai vérifié cette position/).check();
     await stage.click();
     await p.getByRole("button", { name: "Hex", exact: true }).click();

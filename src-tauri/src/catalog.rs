@@ -13,6 +13,22 @@ pub fn catalog() -> Vec<Value> {
         let mut item=json!({"id":id,"name":g.name,"level":format!("{:?}", games::level(g)),
         "support":games::support_text(g),"folder":games::folder_text(g),"files":games::files_text(g),
         "genre":genre,"steam":steam});
+        let french=universal_save_editor::i18n::current().code=="fr";
+        match g.name{
+            "LEGO Harry Potter Collection"=>{
+                item["level"]=json!("Screen");
+                item["support"]=json!(if french{"Steam HP1Slot / HP2Slot · pièces, briques dorées en lecture seule et déblocage de personnages des années 5–7."}else{"Steam HP1Slot / HP2Slot · studs, read-only gold brick count and character unlocks in years 5–7."});
+                item["files"]=json!("HP1Slot0 … HP1Slot3, HP2Slot0 … HP2Slot3");
+            }
+            "Remnant 2"=>{
+                item["level"]=json!("Values");
+                item["support"]=json!(if french{"Valeurs numériques et booléennes des propriétés FName reconnues, avec recompression et CRC."}else{"Numeric and boolean fields in recognized FName properties, with recompression and CRC."});
+            }
+            "Okami HD"=>{
+                item["support"]=json!(if french{"Fichier PC OKAMI · 30 emplacements. Dupliquer une partie dans une copie séparée."}else{"PC OKAMI file · 30 slots. Duplicate a slot in a separate copy."});
+            }
+            _=>{}
+        }
         if dat1 {
             item["level"]=json!("Values");
             item["support"]=json!(if universal_save_editor::i18n::current().code=="fr"{"Insomniac DAT1 · nombres et booléens des sections reconnues. Chaînes en lecture seule."}else{"Insomniac DAT1 · numbers and flags in recognized sections. Read-only strings."});

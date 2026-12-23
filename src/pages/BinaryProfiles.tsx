@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { Crosshair, ScanSearch } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -9,7 +9,7 @@ import { useApp } from "@/vault/store";
 import { toast } from "sonner";
 
 // These are observations the player can supply, never asserted offsets or game limits.
-function profiles() {
+export function profiles() {
   const xp = L("Expérience", "XP"),
     level = L("Niveau", "Level"),
     skills = L("Points de compétence", "Skill points"),
@@ -48,7 +48,7 @@ function profiles() {
     },
     {
       title: "Deus Ex · Human Revolution",
-      match: /human revolution|[\\/]GAMEA\d+_/i,
+      match: /human revolution|[\\/]238010[\\/]|[\\/]GAMEA\d+_/i,
       fields: [L("Crédits", "Credits"), "Praxis", xp],
       hint: L(
         "Comparez le même emplacement GAMEA avant et après un achat.",
@@ -57,7 +57,7 @@ function profiles() {
     },
     {
       title: "DOOM Eternal",
-      match: /doom eternal/i,
+      match: /doom ?eternal|[\\/]782330[\\/]/i,
       fields: [level, xp, L("Batteries sentinelles", "Sentinel batteries")],
       hint: L(
         "Uniquement profile.bin décodé. Les détails et les niveaux restent exclus.",
@@ -75,7 +75,7 @@ function profiles() {
     },
     {
       title: "Koei Tecmo",
-      match: /koei tecmo|nioh|wo long|stranger of paradise/i,
+      match: /koei ?tecmo|nioh|wo long|stranger of paradise/i,
       fields: ["Amrita", L("Or", "Gold"), level, qty],
       hint: L(
         "Sélectionnez la ressource de votre jeu. Pour un fichier JSON, utilisez les champs nommés.",
@@ -84,7 +84,7 @@ function profiles() {
     },
     {
       title: "LEGO Harry Potter Collection",
-      match: /lego harry potter/i,
+      match: /lego ?harry|HP[12]Slot[0-3]$/i,
       fields: [
         studs,
         L("Briques dorées", "Gold bricks"),
@@ -97,7 +97,7 @@ function profiles() {
     },
     {
       title: "LEGO Worlds",
-      match: /lego worlds|GAME1\.SAVEGAMEDATA/i,
+      match: /lego ?worlds|GAME1\.SAVEGAMEDATA/i,
       fields: [studs, L("Briques dorées", "Gold bricks"), L("Rang", "Rank")],
       hint: L(
         "Comparez GAME1.SAVEGAMEDATA du même monde et du même emplacement.",
@@ -214,6 +214,7 @@ export function BinaryProfiles(props: EditorProps) {
           ))}
         </select>
       </div>
+      {doc.okami && <OkamiSlots {...props} />}
       {doc.card && (
         <div className="grid gap-3 rounded-xl border border-current/10 p-4">
           <strong className="break-all">
@@ -270,7 +271,12 @@ export function BinaryProfiles(props: EditorProps) {
               )}
             </p>
           ) : (
-            <Probe key={title} {...props} fields={game.fields} />
+            <Probe
+              profile={title}
+              key={title}
+              {...props}
+              fields={game.fields}
+            />
           )}
         </>
       )}
@@ -278,12 +284,13 @@ export function BinaryProfiles(props: EditorProps) {
   );
 }
 function Probe({
+  profile,
   doc,
   busy,
   change,
   edits,
   fields,
-}: EditorProps & { fields: string[] }) {
+}: EditorProps & { fields: string[]; profile: string }) {
   const [field, setField] = useState(fields[0]),
     [kind, setKind] = useState<Kind>("u32"),
     [now, current] = useState(""),
@@ -292,6 +299,71 @@ function Probe({
     [result, set] = useState<Results>(),
     [pending, wait] = useState(false),
     [confirmed, confirm] = useState(false);
+  const [stamp, refresh] = useState(0);
+  const [detected, show] = useState<Located[]>([]);
+  const scope = JSON.stringify([doc.path, doc.layers, doc.card?.name, profile]);
+  useEffect(() => {
+    let stale = false;
+    set(undefined);
+    confirm(false);
+    show([]);
+    Promise.all(
+      fields.map(async (label, index) => {
+        const key = await bindingKey(scope, index);
+        const raw = localStorage.getItem(key);
+        if (!raw) return;
+        const item: Located = { key, label, index };
+        try {
+          const saved = JSON.parse(raw) as Binding;
+          const { pos, kind: k } = saved;
+          const width = Object.prototype.hasOwnProperty.call(limits, k) ? encode("0", k)?.length : 0;
+          if (
+            !width ||
+            !Number.isSafeInteger(pos) ||
+            pos < 12 ||
+            pos > saved.size - width - 12
+          )
+            return item;
+          const data = await invoke<{ bytes: number[]; size: number }>(
+            "inspect",
+            { revision: doc.revision, view: "hex", offset: pos - 12 },
+          );
+          const context = data.bytes.slice(0, width + 24);
+          if (
+            !saved.signature || data.size !== saved.size ||
+            context.length !== width + 24 ||
+            (await signature(context, width)) !== saved.signature
+          )
+            return item;
+          const bytes = context.slice(12, 12 + width);
+          const value = decode(bytes, k);
+          if (!value || encode(value, k)?.join() !== bytes.join()) return item;
+          item.hit = {
+            value,
+            kind: k,
+            result: {
+              hits: [{ pos, start: pos - 12, context }],
+              count: 1,
+              bytes,
+              paired: false,
+            },
+          };
+        } catch {
+          /* Invalid local records never become edits. */
+        }
+        return item;
+      }),
+    )
+      .then((items) => {
+        if (!stale) show(items.filter((i): i is Located => !!i));
+      })
+      .catch((e) => {
+        if (!stale) toast.error(String(e));
+      });
+    return () => {
+      stale = true;
+    };
+  }, [doc.revision, scope, stamp]);
   const bytes = encode(next, kind),
     unique = result?.count === 1 ? result.hits[0] : undefined;
   const overlap =
@@ -322,6 +394,42 @@ function Probe({
   }
   return (
     <section className="grid gap-4 rounded-2xl border border-current/10 p-5">
+      {detected.length > 0 && (
+        <div className="grid gap-2">
+          <strong>{L("Repères personnels", "Personal mappings")}</strong>
+          {detected.map(({ key, index, label, hit }) => (
+            <div className="bar" key={key}>
+              <Button
+                disabled={!hit || pending || busy}
+                onClick={() => {
+                  if (!hit) return;
+                  reset();
+                  setField(fields[index]);
+                  setKind(hit.kind);
+                  current(hit.value);
+                  previous("");
+                  set(hit.result);
+                }}
+              >
+                {label} ·{" "}
+                {hit
+                  ? hit.value + " · " + hit.kind.toUpperCase()
+                  : L("Structure différente", "Layout changed")}
+              </Button>
+              <Button
+                disabled={pending}
+                onClick={() => {
+                  localStorage.removeItem(key);
+                  reset();
+                  refresh((n) => n + 1);
+                }}
+              >
+                {L("Oublier", "Forget")}
+              </Button>
+            </div>
+          ))}
+        </div>
+      )}
       <div className="sections">
         {fields.map((f) => (
           <button
@@ -462,6 +570,62 @@ function Probe({
                   "I checked this position. A unique match can be coincidental. Use a copy.",
                 )}
               </label>
+              {unique.pos >= 12 &&
+                unique.context.length === 24 + result.bytes.length && (
+                  <Button
+                    disabled={!confirmed || busy || pending}
+                    onClick={async () => {
+                      wait(true);
+                      try {
+                        const sig = await signature(
+                          unique.context,
+                          result.bytes.length,
+                        );
+                        if (!sig)
+                          throw Error(
+                            L(
+                              "Contexte trop répétitif",
+                              "Context too repetitive",
+                            ),
+                          );
+                        const { size } = await invoke<{ size: number }>(
+                          "inspect",
+                          {
+                            revision: doc.revision,
+                            view: "hex",
+                            offset: unique.pos,
+                          },
+                        );
+                        const key = await bindingKey(
+                          scope,
+                          fields.indexOf(field),
+                        );
+                        localStorage.setItem(
+                          key,
+                          JSON.stringify({
+                            kind,
+                            pos: unique.pos,
+                            size,
+                            signature: sig,
+                          }),
+                        );
+                        refresh((n) => n + 1);
+                        toast.success(
+                          L(
+                            "Repère enregistré sur ce PC",
+                            "Mapping stored on this PC",
+                          ),
+                        );
+                      } catch (e) {
+                        toast.error(String(e));
+                      } finally {
+                        wait(false);
+                      }
+                    }}
+                  >
+                    {L("Mémoriser pour ce fichier", "Remember for this file")}
+                  </Button>
+                )}
               <Button
                 variant="primary"
                 disabled={
@@ -499,4 +663,130 @@ function Probe({
       )}
     </section>
   );
+}
+
+function OkamiSlots({ doc, edits, busy }: EditorProps) {
+  const [source, pick] = useState(1),
+    [target, destination] = useState(2),
+    [writing, wait] = useState(false);
+  const slots = doc.okami!;
+  const id = (i: number) => slots[i - 1].same ?? i;
+  return (
+    <section className="grid gap-4 rounded-2xl border border-current/10 p-4">
+      <h3>Ōkami HD · {L("30 emplacements détectés", "30 slots detected")}</h3>
+      <div className="grid grid-cols-5 gap-2 md:grid-cols-10">
+        {slots.map((s) => (
+          <button
+            key={s.slot}
+            className={
+              source === s.slot
+                ? "rounded-lg bg-blue-600 p-2 text-white"
+                : "rounded-lg border border-current/10 p-2"
+            }
+            onClick={() => pick(s.slot)}
+            aria-pressed={source === s.slot}
+          >
+            <b>{s.slot}</b>
+            <small className="block">
+              {s.zero ? "0 B*" : s.same ? "= " + s.same : "—"}
+            </small>
+          </button>
+        ))}
+      </div>
+      <small>
+        {L(
+          "0 B* indique un bloc entièrement nul. = indique un bloc identique. Choisissez la source, puis la destination dans la nouvelle copie.",
+          "0 B* marks a zero-filled record. = marks an identical record. Pick a source, then the destination in the new copy.",
+        )}
+      </small>
+      <div className="bar">
+        <strong>#{source} →</strong>
+        <select
+          aria-label={L("Destination", "Destination")}
+          value={target}
+          onChange={(e) => destination(+e.target.value)}
+        >
+          {slots.map((s) => (
+            <option key={s.slot} value={s.slot}>
+              #{s.slot}
+            </option>
+          ))}
+        </select>
+        <Button
+          disabled={
+            busy ||
+            writing ||
+            edits.size > 0 ||
+            id(source) === id(target) ||
+            slots[source - 1].zero
+          }
+          onClick={async () => {
+            wait(true);
+            try {
+              if (
+                await invoke<boolean>("copy_okami_slot", {
+                  revision: doc.revision,
+                  source,
+                  target,
+                })
+              )
+                toast.success(L("Copie vérifiée", "Copy verified"));
+            } catch (e) {
+              toast.error(String(e));
+            } finally {
+              wait(false);
+            }
+          }}
+        >
+          {L("Dupliquer dans un nouveau fichier", "Duplicate in a new file")}
+        </Button>
+      </div>
+    </section>
+  );
+}
+
+type Binding = { pos: number; size: number; signature: string; kind: Kind };
+type Located = {
+  key: string;
+  index: number;
+  label: string;
+  hit?: { result: Results; kind: Kind; value: string };
+};
+async function digest(b: Uint8Array<ArrayBuffer>) {
+  return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", b)))
+    .map(hex)
+    .join("");
+}
+async function bindingKey(scope: string, index: number) {
+  return (
+    "svu.anchor.v1." +
+    (await digest(new TextEncoder().encode(scope + "#" + index)))
+  );
+}
+async function signature(context: number[], width: number) {
+  const sides = context.slice(0, 12).concat(context.slice(12 + width));
+  if (sides.length !== 24 || new Set(sides).size < 5) return "";
+  return digest(Uint8Array.from(sides));
+}
+function decode(b: number[], k: Kind) {
+  const v = new DataView(Uint8Array.from(b).buffer);
+  switch (k) {
+    case "bcd":
+      return b
+        .slice()
+        .reverse()
+        .map(hex)
+        .join("")
+        .replace(/^0+(?=\d)/, "");
+    case "f32":
+      return String(v.getFloat32(0, true));
+    case "u64":
+      return String(v.getBigUint64(0, true));
+    case "u32":
+      return String(v.getUint32(0, true));
+    case "u16":
+      return String(v.getUint16(0, true));
+    case "u8":
+      return String(v.getUint8(0));
+  }
 }
