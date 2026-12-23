@@ -33,6 +33,9 @@ pub fn decode(bytes: &[u8], opts: &Options) -> Decoded {
         Content::Binary(b) if matches!(d.layers.last(),Some(formats::Layer::RemedyCrc{head}) if head==&[6,0,0,0,6,0,0,0]) => {
             crate::northlight::decode(b)
         }
+        Content::Binary(b) if matches!(d.layers.last(),Some(formats::Layer::Satisfactory{info}) if info.r2) => {
+            crate::binary_fields::remnant(b)
+        }
         Content::Binary(b) => crate::dat1::decode(b)
             .or_else(|| crate::binary_fields::godot(b))
             .or_else(|| wrapped_json(b))

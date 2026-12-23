@@ -15,6 +15,7 @@ mod library;
 mod media;
 mod northlight;
 mod panel;
+mod probes;
 mod slots;
 mod updates;
 mod vault;
@@ -311,6 +312,7 @@ fn main() {
             backup,
             restore,
             advanced::inspect,
+            probes::locate_value,
             advanced::compare,
             advanced::export_copy,
             advanced::paste_code,

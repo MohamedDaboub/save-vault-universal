@@ -5,9 +5,9 @@ import { memo } from "react";
 import { ChevronRight, Star, SlidersHorizontal, Binary, SquarePen } from "lucide-react";
 import { hashString } from "@/lib/utils";
 import type { Game } from "@/lib/api";
-export const levels = { Screen: "Éditeur dédié", Values: "Valeurs", Hex: "Hexadécimal" };
+export const levels = { Screen: "Éditeur dédié", Values: "Valeurs", Hex: "Profil binaire · Hex" };
 export const labelLevel = (type: keyof typeof levels) =>
-  L(levels[type], { Screen: "Dedicated editor", Values: "Values", Hex: "Hexadecimal" }[type]);
+  L(levels[type], { Screen: "Dedicated editor", Values: "Values", Hex: "Binary profile · Hex" }[type]);
 export const icons = { Screen: SquarePen, Values: SlidersHorizontal, Hex: Binary };
 export function Cover({
   name,

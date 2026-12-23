@@ -4,7 +4,10 @@
 
 [Télécharger la version Windows x64](https://github.com/MohamedDaboub/save-vault-universal/releases/latest) · [Feuille de route](ROADMAP.md)
 
-## Version officielle 0.2 · build 0.2.3
+## Version officielle 0.2 · build 0.2.4
+
+- **Mode avancé → Profils de jeu** propose [13 profils binaires expérimentaux](docs/PROFILES.md). Localisez une valeur, comparez deux copies et contrôlez les octets avant de préparer une modification. Les suggestions de ressources ne garantissent pas la signification d’une position.
+- **Remnant 2** affiche les propriétés numériques simples reconnues par leur nom. Les cartes PlayStation indiquent les blocs occupés par la partie sur PS1 et le premier cluster du fichier sur PS2.
 
 - **Windows x64** · choisissez l’installeur EXE en français ou anglais, le paquet MSI pour Windows Installer, ou le portable sans installation. Utilisez un seul type d’installation. La mise à jour intégrée cible l’installeur EXE. Pour une installation gérée par MSI, désactivez la vérification au démarrage et mettez à jour avec le MSI.
 - [842 nouvelles entrées et six nouveaux écrans pour des formats précédemment hexadécimaux](docs/COMPARAISON.md). Le moteur Universal est fixé à la révision `b0b1120c`.
@@ -20,7 +23,7 @@
 
 ## Ouvrir une partie
 
-1. Lancez **SaveVault-Universal-0.2.3.exe** à la racine. Le bouton **Essayer un exemple** ouvre un fichier JSON indépendant de vos jeux.
+1. Lancez **SaveVault-Universal-0.2.4.exe** à la racine. Le bouton **Essayer un exemple** ouvre un fichier JSON indépendant de vos jeux.
 2. Fermez le jeu avant toute modification. Gardez une copie externe pour les parties importantes. Réservez les modifications aux parties hors ligne.
 3. Dans **Bibliothèque**, choisissez une sauvegarde locale ou une installation Steam ou Epic. Dans **Jeux compatibles**, recherchez les entrées Universal avec Ctrl + K. Vous pouvez aussi choisir directement **Ouvrir un fichier** avec Ctrl + O.
 4. Filtrez les champs ou choisissez une section. Le cadenas signale les valeurs en lecture seule. La flèche à droite annule un changement.
@@ -135,12 +138,12 @@ Pour vérifier localement les fichiers DAT1, définissez `DAT1_SAMPLES` sur un d
 
 ## Versions Windows et mises à jour
 
-La version affichée 0.2 correspond à 0.2.3. Le dépôt de mises à jour officiel est `MohamedDaboub/save-vault-universal`. Le [module de mise à jour Tauri](https://v2.tauri.app/plugin/updater/) vérifie la signature de l’installeur NSIS Windows x64. Cette signature est distincte de la signature Windows Authenticode. L’installation depuis la version portable lance aussi l’installeur et laisse le fichier portable à son emplacement.
+La version affichée 0.2 correspond à 0.2.4. Le dépôt de mises à jour officiel est `MohamedDaboub/save-vault-universal`. Le [module de mise à jour Tauri](https://v2.tauri.app/plugin/updater/) vérifie la signature de l’installeur NSIS Windows x64. Cette signature est distincte de la signature Windows Authenticode. L’installation depuis la version portable lance aussi l’installeur et laisse le fichier portable à son emplacement.
 
 1. Conservez une copie sécurisée hors du dépôt de `%USERPROFILE%\.tauri\savevault-universal.key` et du fichier public associé. La clé publique est intégrée dans `src-tauri/tauri.conf.json`. Gardez la même paire pour toute la série. La compilation accepte aussi `TAURI_SIGNING_PRIVATE_KEY` et `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`. Ne publiez jamais la clé privée.
-2. Pour un essai sans dépôt, `npm run release` produit un installeur et son fichier .sig dans `release/local-0.2.3/`. Renseignez ensuite le dépôt public dans Paramètres pour contrôler les mises à jour.
+2. Pour un essai sans dépôt, `npm run release` produit un installeur et son fichier .sig dans `release/local-0.2.4/`. Renseignez ensuite le dépôt public dans Paramètres pour contrôler les mises à jour.
 3. Pour une distribution, lancez `npm run release -- propriétaire/dépôt` avec le vrai nom GitHub. Le programme mémorise ce dépôt par défaut. La commande prépare les fichiers localement, sans envoi.
-4. Créez une release GitHub publique stable, avec le tag exact `v0.2.3`. Joignez les fichiers de `release/v0.2.3/` sans les renommer, y compris `latest.json`. Fournissez également les sources et mentions requises par les licences.
+4. Créez une release GitHub publique stable, avec le tag exact `v0.2.4`. Joignez les fichiers de `release/v0.2.4/` sans les renommer, y compris `latest.json`. Fournissez également les sources et mentions requises par les licences.
 5. Pour la suite, augmentez la version dans package.json, package-lock.json, src-tauri/Cargo.toml et src-tauri/tauri.conf.json. Actualisez le titre et les libellés de version, puis répétez la génération et la publication avec le nouveau tag. Vérifiez depuis Paramètres sur la version précédente. L’utilisateur choisit quand installer après avoir enregistré ses brouillons.
 
 ## Provenance

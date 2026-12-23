@@ -226,7 +226,7 @@ impl Document {
         }
         use sha2::{Digest, Sha256};
         json!({"fingerprint":format!("{:x}",Sha256::digest(&self.original)),"file":self.path.file_name().unwrap_or_default().to_string_lossy(),"path":self.path,
-            "sections":sections,"screen":screen.is_some(),"type":match content {Content::Binary(_)=>"binary",Content::Text(_)=>"text",Content::Json{..}=>"json",_=>"tree"},"entries":self.data.zip_entries, "layers":self.data.layers.iter().map(formats::Layer::name).collect::<Vec<_>>(),
+            "card":crate::probes::card(&self.data.layers),"sections":sections,"screen":screen.is_some(),"type":match content {Content::Binary(_)=>"binary",Content::Text(_)=>"text",Content::Json{..}=>"json",_=>"tree"},"entries":self.data.zip_entries, "layers":self.data.layers.iter().map(formats::Layer::name).collect::<Vec<_>>(),
             "unlocked":self.options.password.is_some(),"spider":spider,"game":game,"format":formats::describe(&self.data.layers,content),
             "size":self.original.len(),"count":self.pointers.len(),"clipped":self.clipped,
             "note":note.or(self.data.hint.as_ref()),"versions":versions})

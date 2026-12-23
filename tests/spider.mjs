@@ -12,7 +12,7 @@ await mkdir(dir, { recursive: true });
 await copyFile(src, f);
 const original = await readFile(f);
 const port = 20000 + Math.floor(Math.random() * 25000);
-const app = spawn(resolve("SaveVault-Universal-0.2.3.exe"), [], {
+const app = spawn(resolve("SaveVault-Universal-0.2.4.exe"), [], {
   windowsHide: true,
   env: {
     ...process.env,

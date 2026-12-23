@@ -22,7 +22,7 @@ await writeFile(
   '"appid" "43"\n"installdir" "AbsentGame"\n"name" "AbsentGame"',
 );
 const port = 20000 + Math.floor(Math.random() * 25000);
-const app = spawn(resolve("SaveVault-Universal-0.2.3.exe"), [], {
+const app = spawn(resolve("SaveVault-Universal-0.2.4.exe"), [], {
   windowsHide: true,
   env: {
     ...process.env,

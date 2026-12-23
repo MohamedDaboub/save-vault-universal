@@ -72,6 +72,14 @@ export function Guide({ go }: { go: (page: Page) => void }) {
     ],
     [
       "editor",
+      L("Profils de jeu et comparaison", "Game profiles and comparison"),
+      L(
+        "Dans Mode avancé → Profils de jeu, choisissez une ressource et saisissez sa valeur actuelle. Pour réduire les résultats, indiquez sa valeur dans une autre copie du même emplacement puis choisissez cette copie. Vérifiez le codage et la position avant de préparer la modification. Les intitulés sont indicatifs. Enregistrez une copie et testez-la dans le jeu.",
+        "In Advanced mode → Game profiles, choose a resource and enter its current value. Narrow the results by entering its value in another copy of the same slot and selecting that copy. Check encoding and position before staging. Labels are suggestions. Save a copy and test it in game.",
+      ),
+    ],
+    [
+      "editor",
       L("Examiner les octets", "Inspect bytes"),
       L(
         "Hex recherche du texte UTF-8 ou des nombres en ordre petit-boutiste. Choisissez une adresse dans les résultats. Seuls les fichiers binaires permettent de remplacer un octet avec deux chiffres hexadécimaux. Une mauvaise valeur peut rendre la partie illisible. Comparer montre jusqu’à 500 différences. Filtrez, copiez ou reprenez une valeur compatible avant validation.",
@@ -208,6 +216,13 @@ export function Roadmap() {
       ),
     ],
     [
+      L("0.6 · Profils binaires expérimentaux", "0.6 · Experimental binary profiles"),
+      L(
+        "Première étape en 0.2.4. Treize profils, comparaison de deux copies, blocs PlayStation et propriétés nommées de Remnant 2. Prochaine étape, valider chaque champ sur des parties réelles.",
+        "First step in 0.2.4. Thirteen profiles, two-save matching, PlayStation blocks and named Remnant 2 properties. Next, validate each field on real saves.",
+      ),
+    ],
+    [
       L("1.0 · Version stable", "1.0 · Stable release"),
       L(
         "Valider les migrations depuis 0.1, la restauration après interruption et les mises à jour signées sur une installation Windows vierge.",
@@ -231,7 +246,7 @@ export function Roadmap() {
         {stages.map(([h, p], i) => (
           <article key={h}>
             <span>
-              {i < 2 || i === 3 || i === 4 ? <CheckCircle2 /> : i === 2 ? <FlaskConical /> : <Compass />}
+              {i < 2 || i === 3 || i === 4 ? <CheckCircle2 /> : i === 2 || i === 5 ? <FlaskConical /> : <Compass />}
             </span>
             <div>
               <h3>{h}</h3>

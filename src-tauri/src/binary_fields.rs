@@ -277,3 +277,142 @@ fn embedded_tags() {
     assert_eq!(&out[..b.len() - 4], &b[..b.len() - 4]);
     assert!(unreal(&b[..b.len() - 1]).is_none());
 }
+
+// Remnant 2 offsets include the eight bytes omitted by Universal's chunk reader.
+// Layout reference: AndrewSav/lib.remnant2.saves, Model/{SaveData,Parts/FName,Properties/Property}.
+pub fn remnant(b: &[u8]) -> Option<TreeDoc> {
+    fn name(b: &[u8], p: &mut usize) -> Option<String> {
+        let len = word(b, *p)? as usize;
+        if !(2..=1024).contains(&len) {
+            return None;
+        }
+        *p += 4;
+        let s = b.get(*p..*p + len)?;
+        *p += len;
+        if s.last() != Some(&0) || s[..len - 1].contains(&0) {
+            return None;
+        }
+        Some(std::str::from_utf8(&s[..len - 1]).ok()?.to_owned())
+    }
+    let mut p = 16;
+    if !name(b, &mut p)?.starts_with('/') {
+        return None;
+    }
+    name(b, &mut p)?;
+    let offset = |i| {
+        if word(b, i + 4) == Some(0) {
+            (word(b, i)? as usize).checked_sub(8)
+        } else {
+            None
+        }
+    };
+    let names = offset(p)?;
+    let objects = offset(p + 12)?;
+    p += 20;
+    if objects <= p || objects >= names || names >= b.len() || objects > 64 * 1024 * 1024 {
+        return None;
+    }
+    let count = word(b, names)? as usize;
+    if !(3..=32768).contains(&count) {
+        return None;
+    }
+    let mut cursor = names + 4;
+    let table = (0..count)
+        .map(|_| name(b, &mut cursor))
+        .collect::<Option<Vec<_>>>()?;
+    let id = |pos| u16::from_le_bytes([b[pos], b[pos + 1]]) as usize;
+    let mut view = json!({"Remnant 2":{}});
+    let mut index = Index::default();
+    while p + 17 <= objects {
+        let at = p;
+        p += 1;
+        let Some(key) = table.get(id(at)) else {
+            continue;
+        };
+        if key == "None"
+            || key.ends_with("Property")
+            || !key.bytes().all(|c| c.is_ascii_alphanumeric() || c == b'_')
+        {
+            continue;
+        }
+        let (kind, n) = match table.get(id(at + 2)).map(String::as_str) {
+            Some("IntProperty") => (Kind::I32, 4),
+            Some("UInt32Property") => (Kind::U32, 4),
+            Some("FloatProperty") => (Kind::F32, 4),
+            Some("Int64Property") => (Kind::I64, 8),
+            Some("DoubleProperty") => (Kind::F64, 8),
+            _ => continue,
+        };
+        let next = at + 13 + n;
+        if next + 2 > objects
+            || word(b, at + 4)? != n as u32
+            || word(b, at + 8)? != 0
+            || b[at + 12] != 0
+            || id(next) >= count
+        {
+            continue;
+        }
+        let label = format!("{key} @ {at:08X}");
+        view["Remnant 2"][&label] =
+            index.field(b, at + 13, kind, tree::child("/Remnant 2", &label))?;
+        if index.slots.len() > 50000 {
+            return None;
+        }
+        p = next;
+    }
+    index.finish(b, view, "Remnant 2 · FName")
+}
+
+#[test]
+fn remnant_names_and_bounds() {
+    fn string(b: &mut Vec<u8>, s: &str) {
+        b.extend(((s.len() + 1) as u32).to_le_bytes());
+        b.extend(s.as_bytes());
+        b.push(0)
+    }
+    let mut b = vec![0; 16];
+    string(&mut b, "/Script/Remnant");
+    string(&mut b, "Profile");
+    let header = b.len();
+    b.extend([0; 20]);
+    b.extend([1, 0, 2, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0]);
+    let value = b.len();
+    b.extend(1337i32.to_le_bytes());
+    b.extend([0, 0]);
+    let obj = b.len() + 8;
+    b.extend([0; 4]);
+    let names = b.len() + 8;
+    b.extend(3u32.to_le_bytes());
+    for key in ["None", "Quantity", "IntProperty"] {
+        string(&mut b, key)
+    }
+    b[header..header + 8].copy_from_slice(&names.to_le_bytes());
+    b[header + 12..header + 20].copy_from_slice(&obj.to_le_bytes());
+    for end in 0..b.len() {
+        assert!(remnant(&b[..end]).is_none())
+    }
+    let mut t = remnant(&b).unwrap();
+    assert_eq!(
+        t.view["Remnant 2"]
+            .as_object()
+            .unwrap()
+            .values()
+            .next()
+            .unwrap(),
+        1337
+    );
+    let k = t.view["Remnant 2"]
+        .as_object()
+        .unwrap()
+        .keys()
+        .next()
+        .unwrap();
+    t.set(&format!("/Remnant 2/{k}"), json!(42)).unwrap();
+    let out = t.to_bytes().unwrap();
+    let mut expected = b.clone();
+    expected[value..value + 4].copy_from_slice(&42i32.to_le_bytes());
+    assert_eq!(out, expected);
+    assert!(remnant(&out).is_some());
+    b[value - 1] = 1;
+    assert!(remnant(&b).is_none());
+}
