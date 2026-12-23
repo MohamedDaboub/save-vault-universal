@@ -2,8 +2,9 @@ use serde_json::{json, Value};
 use universal_save_editor::{games, genres};
 
 pub fn catalog() -> Vec<Value> {
+    let genres: std::collections::HashMap<_, _> = genres::GAME_GENRES.iter().copied().collect();
     games::GAMES.iter().enumerate().map(|(id,g)| {
-        let genre = genres::GAME_GENRES.iter().find(|(name,_)| *name==g.name).map(|p| p.1);
+        let genre = genres.get(g.name).copied();
         let steam = g.places.iter().find_map(|(base,_)| match base {
             games::Base::SteamUser(id) => id.parse::<u32>().ok(),
             _ => None

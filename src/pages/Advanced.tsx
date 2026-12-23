@@ -1,3 +1,5 @@
+import { Dialog } from "@/components/ui/dialog";
+import { KeyRound } from "lucide-react";
 import { Guided } from "./Guided";
 import { SpiderEditor } from "./SpiderEditor";
 import { parse, stringify } from "lossless-json";
@@ -52,11 +54,7 @@ function encodeNumber(type: string, input: string) {
     if (type === "i16") view.setInt16(0, n, true);
     if (type === "u32") view.setUint32(0, n, true);
     if (type === "i32") view.setInt32(0, n, true);
-    if (
-      BigInt(numberAt(Array.from(new Uint8Array(view.buffer)), 0, type)) !==
-      BigInt(input)
-    )
-      return;
+    if (BigInt(numberAt(Array.from(new Uint8Array(view.buffer)), 0, type)) !== BigInt(input)) return;
   }
   return new Uint8Array(view.buffer);
 }
@@ -90,12 +88,9 @@ function HexView({ doc, change, edits, busy }: EditorProps) {
   const [selected, select] = useState(0),
     [format, choose] = useState("i32"),
     [replacement, replace] = useState("");
-  const pos =
-    selected >= offset && selected < offset + 256 ? selected - offset : 0;
+  const pos = selected >= offset && selected < offset + 256 ? selected - offset : 0;
   const decoded =
-    data?.bytes.map((b, i) =>
-      parseInt(edits.get("@byte/" + (offset + i))?.value ?? hex(b), 16),
-    ) ?? [];
+    data?.bytes.map((b, i) => parseInt(edits.get("@byte/" + (offset + i))?.value ?? hex(b), 16)) ?? [];
   const valid = pos + Number(format.slice(1)) / 8 <= decoded.length;
   const encoded = encodeNumber(format, replacement);
   useEffect(() => replace(""), [selected, offset, format, doc.revision]);
@@ -196,9 +191,7 @@ function HexView({ doc, change, edits, busy }: EditorProps) {
               <option key={t}>{t}</option>
             ))}
           </select>
-          <output>
-            {valid ? String(numberAt(decoded, pos, format)) : "—"} · LE
-          </output>
+          <output>{valid ? String(numberAt(decoded, pos, format)) : "—"} · LE</output>
           {editable && (
             <>
               <input
@@ -233,52 +226,49 @@ function HexView({ doc, change, edits, busy }: EditorProps) {
       )}
       <div className="overflow-auto sheet">
         {data &&
-          Array.from(
-            { length: Math.ceil(data.bytes.length / 16) },
-            (_, row) => (
-              <div className="byte-line" key={row}>
-                <span>{address(offset + row * 16)}</span>
-                {data.bytes.slice(row * 16, row * 16 + 16).map((b, j) => {
-                  const n = offset + row * 16 + j,
-                    pointer = "@byte/" + n,
-                    edit = edits.get(pointer);
-                  return (
-                    <input
-                      key={n}
-                      aria-label={address(n)}
-                      title={String(b)}
-                      readOnly={busy || !editable}
-                      maxLength={2}
-                      className={
-                        edit
-                          ? "text-accent-soft"
-                          : n === offset + pos || data.hits.includes(n)
-                            ? "bg-accent/30"
-                            : ""
-                      }
-                      value={edit?.value ?? hex(b)}
-                      onFocus={(e) => {
-                        select(n);
-                        e.target.select();
-                      }}
-                      onChange={(e) => {
-                        if (/^[a-f0-9]{0,2}$/i.test(e.target.value))
-                          change(
-                            {
-                              pointer,
-                              value: hex(b),
-                              kind: "text",
-                              locked: false,
-                            },
-                            e.target.value.toUpperCase(),
-                          );
-                      }}
-                    />
-                  );
-                })}
-              </div>
-            ),
-          )}
+          Array.from({ length: Math.ceil(data.bytes.length / 16) }, (_, row) => (
+            <div className="byte-line" key={row}>
+              <span>{address(offset + row * 16)}</span>
+              {data.bytes.slice(row * 16, row * 16 + 16).map((b, j) => {
+                const n = offset + row * 16 + j,
+                  pointer = "@byte/" + n,
+                  edit = edits.get(pointer);
+                return (
+                  <input
+                    key={n}
+                    aria-label={address(n)}
+                    title={String(b)}
+                    readOnly={busy || !editable}
+                    maxLength={2}
+                    className={
+                      edit
+                        ? "text-accent-soft"
+                        : n === offset + pos || data.hits.includes(n)
+                          ? "bg-accent/30"
+                          : ""
+                    }
+                    value={edit?.value ?? hex(b)}
+                    onFocus={(e) => {
+                      select(n);
+                      e.target.select();
+                    }}
+                    onChange={(e) => {
+                      if (/^[a-f0-9]{0,2}$/i.test(e.target.value))
+                        change(
+                          {
+                            pointer,
+                            value: hex(b),
+                            kind: "text",
+                            locked: false,
+                          },
+                          e.target.value.toUpperCase(),
+                        );
+                    }}
+                  />
+                );
+              })}
+            </div>
+          ))}
       </div>
     </>
   );
@@ -290,9 +280,7 @@ function Compare({ doc, change, edits, busy }: EditorProps) {
   }>();
   const [query, filter] = useState("");
   const rows =
-    diff?.rows.filter((row) =>
-      row.slice(0, 3).join(" ").toLowerCase().includes(query.toLowerCase()),
-    ) ?? [];
+    diff?.rows.filter((row) => row.slice(0, 3).join(" ").toLowerCase().includes(query.toLowerCase())) ?? [];
   const compare = (key?: string) =>
     invoke<typeof diff>("compare", { revision: doc.revision, key })
       .then((d) => {
@@ -302,15 +290,9 @@ function Compare({ doc, change, edits, busy }: EditorProps) {
   return (
     <>
       <div className="bar">
-        <Button onClick={() => compare()}>
-          {L("Choisir un fichier", "Choose file")}
-        </Button>
+        <Button onClick={() => compare()}>{L("Choisir un fichier", "Choose file")}</Button>
         {!!doc.versions.length && (
-          <select
-            aria-label={L("Copies", "Backups")}
-            value=""
-            onChange={(e) => compare(e.target.value)}
-          >
+          <select aria-label={L("Copies", "Backups")} value="" onChange={(e) => compare(e.target.value)}>
             <option value="" disabled>
               {L("Comparer à une copie", "Compare with a backup")}
             </option>
@@ -341,9 +323,7 @@ function Compare({ doc, change, edits, busy }: EditorProps) {
               disabled={!rows.length}
               onClick={() =>
                 navigator.clipboard
-                  .writeText(
-                    rows.map((r) => r.slice(0, 3).join("\t")).join("\n"),
-                  )
+                  .writeText(rows.map((r) => r.slice(0, 3).join("\t")).join("\n"))
                   .then(() => toast.success(L("Copié", "Copied")))
                   .catch(warn)
               }
@@ -391,9 +371,7 @@ function Compare({ doc, change, edits, busy }: EditorProps) {
               </span>
             </div>
           ))}
-          {!rows.length && (
-            <p className="p-5">{L("Aucune différence.", "No differences.")}</p>
-          )}
+          {!rows.length && <p className="p-5">{L("Aucune différence.", "No differences.")}</p>}
         </div>
       )}
     </>
@@ -427,17 +405,12 @@ function Source({ doc, edits, change, busy }: EditorProps) {
       )
         throw Error(L("Objet JSON requis", "JSON object required"));
       if (!field.trim() || Object.hasOwnProperty.call(obj, field.trim()))
-        throw Error(
-          L("Nom absent ou déjà utilisé", "Missing or duplicate name"),
-        );
+        throw Error(L("Nom absent ou déjà utilisé", "Missing or duplicate name"));
       Object.defineProperty(obj, field.trim(), {
         value: parse(input),
         enumerable: true,
       });
-      change(
-        { pointer: "@raw", kind: "text", locked: false, value: text },
-        stringify(obj, null, 2)!,
-      );
+      change({ pointer: "@raw", kind: "text", locked: false, value: text }, stringify(obj, null, 2)!);
       setInput("");
       setField("");
     } catch (e) {
@@ -477,10 +450,7 @@ function Source({ doc, edits, change, busy }: EditorProps) {
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
                 />
-                <Button
-                  disabled={busy || !field.trim() || !input.trim()}
-                  onClick={add}
-                >
+                <Button disabled={busy || !field.trim() || !input.trim()} onClick={add}>
                   {L("Ajouter au document", "Add to document")}
                 </Button>
               </div>
@@ -492,10 +462,7 @@ function Source({ doc, edits, change, busy }: EditorProps) {
               className="source-code"
               value={raw?.value ?? text}
               onChange={(e) =>
-                change(
-                  { pointer: "@raw", kind: "text", locked: false, value: text },
-                  e.target.value,
-                )
+                change({ pointer: "@raw", kind: "text", locked: false, value: text }, e.target.value)
               }
             />
             {raw && (
@@ -513,15 +480,10 @@ function Source({ doc, edits, change, busy }: EditorProps) {
 export function Advanced(props: EditorProps) {
   const { doc, commit, edits, busy } = props;
   const [tab, select] = useState(
-    edits.has("@raw")
-      ? "source"
-      : doc.screen
-        ? "game"
-        : doc.type === "binary"
-          ? "hex"
-          : "source",
+    edits.has("@raw") ? "source" : doc.screen ? "game" : doc.type === "binary" ? "hex" : "source",
   );
   const [working, setWorking] = useState(false);
+  const [unlocking, promptKey] = useState(false);
   async function copy(decoded: boolean) {
     setWorking(true);
     try {
@@ -548,8 +510,8 @@ export function Advanced(props: EditorProps) {
       <div className="bar">
         <div className="sections">
           {Object.entries({
-            game: (doc.screen||doc.count>0) && L("Vue du jeu", "Game view"),
-            guided: doc.screen && doc.count>0 && L("Édition guidée","Guided editing"),
+            game: (doc.screen || doc.count > 0) && L("Vue du jeu", "Game view"),
+            guided: doc.screen && doc.count > 0 && L("Édition guidée", "Guided editing"),
             source: doc.type !== "binary" && L("Décodage", "Decoded"),
             hex: native && "Hex",
             compare: native && L("Comparer", "Compare"),
@@ -558,7 +520,7 @@ export function Advanced(props: EditorProps) {
               title && (
                 <button
                   key={key}
-                  disabled={(key === "game"||key==="guided") && edits.has("@raw")}
+                  disabled={(key === "game" || key === "guided") && edits.has("@raw")}
                   aria-pressed={tab === key}
                   onClick={() => select(key)}
                 >
@@ -574,17 +536,12 @@ export function Advanced(props: EditorProps) {
           onClick={commit}
         >
           <Save size={16} />
-          {native ? L("Enregistrer", "Save") : L("Exporter", "Export")} (
-          {edits.size})
+          {native ? L("Enregistrer", "Save") : L("Exporter", "Export")} ({edits.size})
         </Button>
       </div>
       <div className="bar text-fg-muted">
         {!!doc.entries?.length && (
-          <select
-            value=""
-            disabled={busy || !!edits.size}
-            onChange={(e) => props.entry(e.target.value)}
-          >
+          <select value="" disabled={busy || !!edits.size} onChange={(e) => props.entry(e.target.value)}>
             <option value="" disabled>
               {L("Entrée de l’archive", "Archive entry")}
             </option>
@@ -593,16 +550,75 @@ export function Advanced(props: EditorProps) {
             ))}
           </select>
         )}
-        <span className="break-all">
-          {[...(doc.layers ?? []), doc.type?.toUpperCase()].join(" → ")}
-        </span>
+        <span className="break-all">{[...(doc.layers ?? []), doc.type?.toUpperCase()].join(" → ")}</span>
         {native && (
           <>
-            <Button
-              disabled={busy || working}
-              className="ml-auto"
-              onClick={() => copy(true)}
-            >
+            {doc.unlocked ? (
+              <span className="ml-auto text-sm text-accent-soft">
+                {L("Déchiffré en mémoire", "Decrypted in memory")}
+              </span>
+            ) : (
+              <Button
+                className="ml-auto"
+                disabled={busy || working || edits.size > 0}
+                onClick={() => promptKey(true)}
+                title={
+                  edits.size
+                    ? L("Enregistrez ou annulez les changements", "Save or undo edits first")
+                    : undefined
+                }
+              >
+                <KeyRound size={15} />
+                {L("Déchiffrer", "Decrypt")}
+              </Button>
+            )}
+            {unlocking && (
+              <Dialog
+                open
+                title={L("Déchiffrer la sauvegarde", "Decrypt save")}
+                onOpenChange={(v) => {
+                  if (!busy) promptKey(v);
+                }}
+              >
+                <form
+                  className="space-y-4"
+                  autoComplete="off"
+                  onSubmit={async (e) => {
+                    e.preventDefault();
+                    const input = e.currentTarget.elements.namedItem("credential") as HTMLInputElement;
+                    if (!input.value || busy || edits.size) return;
+                    const password = input.value;
+                    input.value = "";
+                    await props.unlock(password);
+                  }}
+                >
+                  <p className="text-sm text-fg-muted break-all">{doc.file}</p>
+                  <label className="block">
+                    {L("Mot de passe du fichier ou identifiant Steam", "File password or Steam ID")}
+                    <input
+                      className="field-input w-full mt-2"
+                      name="credential"
+                      type="password"
+                      autoComplete="new-password"
+                      maxLength={1024}
+                      required
+                      autoFocus
+                      disabled={busy}
+                    />
+                  </label>
+                  <p className="text-sm text-fg-muted">
+                    {L(
+                      "Utilisez la valeur connue pour ce format, jamais le mot de passe de votre compte Steam. Traitement local uniquement. Un rechargement du fichier réinitialise cette saisie.",
+                      "Use the known value for this format. Never enter your Steam account password. Processing stays local. Reloading the file clears the entry.",
+                    )}
+                  </p>
+                  <Button type="submit" variant="primary" disabled={busy}>
+                    {L("Ouvrir en mémoire", "Open in memory")}
+                  </Button>
+                </form>
+              </Dialog>
+            )}
+            <Button disabled={busy || working} onClick={() => copy(true)}>
               <Download size={15} />
               {L("Exporter le décodage", "Export decoded data")}
             </Button>
@@ -613,8 +629,15 @@ export function Advanced(props: EditorProps) {
         )}
       </div>
       {tab === "game" ? (
-        doc.screen?<UniversalPanel {...props} />:doc.spider?<SpiderEditor {...props}/>:<Guided {...props}/>
-      ) : tab==="guided" ? (<Guided {...props}/>
+        doc.screen ? (
+          <UniversalPanel {...props} />
+        ) : doc.spider ? (
+          <SpiderEditor {...props} />
+        ) : (
+          <Guided {...props} />
+        )
+      ) : tab === "guided" ? (
+        <Guided {...props} />
       ) : tab === "source" ? (
         <Source {...props} />
       ) : tab === "hex" ? (

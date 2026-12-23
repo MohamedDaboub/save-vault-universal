@@ -504,6 +504,9 @@ function Workspace() {
                   comparisons={Array.from(tabs.values(), (tab) => tab.doc).filter((d) => d.spider)}
                   key={doc.revision}
                   reset={reset}
+                  unlock={(password) =>
+                    run(() => invoke<Doc>("unlock_save", { revision: doc.revision, password }))
+                  }
                   entry={(entry) => {
                     if (!dirty)
                       void run(

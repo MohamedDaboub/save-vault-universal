@@ -10,10 +10,10 @@ test.beforeEach(async ({ page }, info) => {
 });
 test("catalogue, favoris et mobile", async ({ page }) => {
   await page.getByRole("button", { name: "Jeux compatibles", exact: true }).click();
-  await expect(page.getByText("817", { exact: true })).toBeVisible();
+  await expect(page.getByText("1659", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: /Nouveautés/ }).click();
   await expect(page.locator(".game-card")).toHaveCount(40);
-  await expect(page.getByTitle("A Hat in Time", { exact: true })).toBeVisible();
+  await expect(page.getByTitle("20 Minutes Till Dawn", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: /Nouveautés/ }).click();
   await page.getByLabel("Rechercher un jeu").fill("elden ring");
   await page.getByLabel("Ajouter aux favoris · Elden Ring", { exact: true }).click();
@@ -29,7 +29,7 @@ test("catalogue, favoris et mobile", async ({ page }) => {
   await page.getByRole("button", { name: "Jeux compatibles", exact: true }).click();
   await page.getByRole("button", { name: "Filtres" }).click();
   await page.getByLabel("Type d’éditeur").selectOption("Hex");
-  await expect(page.locator(".game-card")).toHaveCount(19);
+  await expect(page.locator(".game-card")).toHaveCount(13);
   await expect(page.locator("main")).toHaveJSProperty("scrollLeft", 0);
 });
 test("édition, export, restauration", async ({ page }) => {
@@ -200,9 +200,9 @@ test("pagination et masquage du menu persistants", async ({ page }) => {
   await count.selectOption("20");
   await expect(cards).toHaveCount(20);
   await page.getByText("Suivant ›").first().click();
-  await expect(page.getByText("2 / 41", { exact: true }).first()).toBeVisible();
+  await expect(page.getByText("2 / 83", { exact: true }).first()).toBeVisible();
   await count.selectOption("0");
-  await expect(cards).toHaveCount(817);
+  await expect(cards).toHaveCount(1659);
   await count.selectOption("20");
   await page.getByRole("button", { name: "Paramètres", exact: true }).click();
   for (const label of ["Chemins dans le menu", "Fichiers récents dans le menu"])

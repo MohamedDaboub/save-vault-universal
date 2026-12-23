@@ -1,5 +1,5 @@
 import { History } from "./Validation";
-import legacy from "@/lib/v01-titles.json";
+import legacy from "@/lib/v022-titles.json";
 const previous = new Set(legacy);
 import { useApp } from "@/vault/store";
 import { pickPath } from "@/vault/api";
@@ -124,27 +124,37 @@ export function Library({
       stale = true;
     };
   }, [selected]);
+  const searchIndex = useMemo(
+    () =>
+      games.map((game) => {
+        const name = norm(game.name);
+        const initials =
+          name
+            .match(/[a-z]+|\d+/g)
+            ?.map((w) => (/^\d/.test(w) ? w : w[0]))
+            .join("") ?? "";
+        return { game, name, initials, isNew: !previous.has(game.name) };
+      }),
+    [games],
+  );
+  const additions = useMemo(() => searchIndex.filter((x) => x.isNew).length, [searchIndex]);
+  const tokens = useMemo(() => norm(q).trim().split(/\s+/), [q]);
   const visible = useMemo(
     () =>
-      games
-        .filter((g) => {
+      searchIndex
+        .filter(({ game: g, name, initials, isNew }) => {
           if (
-            (added && previous.has(g.name)) ||
+            (added && !isNew) ||
             (only && !favorites.includes(g.id)) ||
             (type && g.level !== type) ||
             (genre && g.genre !== genre)
           )
             return false;
-          const name = norm(g.name),
-            tokens = norm(q).trim().split(/\s+/);
-          const initials = name
-            .match(/[a-z]+|\d+/g)
-            ?.map((w) => (/^\d/.test(w) ? w : w[0]))
-            .join("");
           return tokens.every((w) => name.includes(w) || (w.length >= 2 && initials?.includes(w)));
         })
+        .map((row) => row.game)
         .sort((a, b) => (sort ? a.name.localeCompare(b.name, "fr") : rank(a.name) - rank(b.name))),
-    [q, games, type, genre, only, favorites, sort, added],
+    [tokens, searchIndex, type, genre, only, favorites, sort, added],
   );
   const pageCount = limit ? Math.max(1, Math.ceil(visible.length / limit)) : 1;
   const page = Math.min(index, pageCount - 1);
@@ -211,7 +221,7 @@ export function Library({
               variant={added ? "primary" : "glass"}
               onClick={() => onlyAdded(!added)}
             >
-              {L("Nouveautés", "New games")} · {games.filter((g) => !previous.has(g.name)).length}
+              {L("Nouveautés", "New games")} · {additions}
             </Button>
           )}
           <Button

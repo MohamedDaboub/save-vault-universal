@@ -60,6 +60,10 @@ impl Workspace {
             }
             Document::open(path.clone())?
         };
+        self.activate(next)
+    }
+    fn activate(&mut self, next: Document) -> Result<Value> {
+        let path = next.path.clone();
         if let Some(mut old) = self.doc.replace(next) {
             old.panel = None;
             self.parked.push(old)
@@ -221,6 +225,15 @@ async fn forget_tab(path: PathBuf) -> Result<()> {
     .await
 }
 #[tauri::command]
+async fn unlock_save(revision: u32, password: String) -> Result<Value> {
+    task(move |s| {
+        s.current(revision)?.unlock(password)?;
+        s.revision += 1;
+        s.summary()
+    })
+    .await
+}
+#[tauri::command]
 async fn reload_save(revision: u32) -> Result<Value> {
     task(move |s| {
         let path = s.current(revision)?.path.clone();
@@ -301,6 +314,7 @@ fn main() {
             advanced::compare,
             advanced::export_copy,
             advanced::paste_code,
+            unlock_save,
             advanced::switch_entry,
             panel::frame,
             library::pick_path,

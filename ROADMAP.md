@@ -16,6 +16,12 @@ Les versions 0.1 et 0.2 sont disponibles. Les autres étapes sont des objectifs 
 - Suivi des réécritures et des résultats de chargement déclarés sur le PC, par version et plateforme.
 - Vérification en mémoire de 12 fichiers Remastered. Les essais dans les trois jeux Spider-Man restent ouverts, sans confirmation en jeu à ce jour.
 
+## 0.2.3 · Moteur et installations Windows
+
+- Universal 0.9.17, 1 659 entrées, recherche indexée, détection des dossiers Documents publics et mise à jour des jaquettes Steam.
+- Ouverture locale avec mot de passe connu ou identifiant de jeu, vérification des copies avant écriture et lecture des codes JSON imbriqués.
+- Installeur Windows EXE avec choix du français ou de l’anglais, paquet MSI et portable x64.
+
 ## 0.3 · Formats de moteurs en cours
 
 Première étape livrée en 0.2.1. Le lecteur Godot 4 couvre des tableaux et dictionnaires simples. Le moteur reconnaît le JSON préfixé par sa longueur et certaines propriétés numériques Unreal. Les tests de Ren’Py couvrent les protocoles 2 et 5. Les 19 entrées Hex bénéficient de la lecture et de la saisie numériques par position. Les schémas propres aux jeux restent à établir.

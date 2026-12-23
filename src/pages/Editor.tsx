@@ -51,6 +51,7 @@ import { L } from "@/lib/i18n";
 export type EditorProps = {
   comparisons?: Doc[];
   reset: number;
+  unlock:(password:string)=>Promise<boolean>;
   entry: (name: string) => void;
   doc: Doc;
   edits: Map<string, Edit>;

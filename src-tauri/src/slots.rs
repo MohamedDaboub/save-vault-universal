@@ -86,7 +86,18 @@ fn create(s: &mut Workspace, revision: u32, name: String, changes: Vec<Change>) 
     }
     doc.unchanged()?;
     let dest = path.with_file_name(&name);
-    let (bytes, _) = doc.verified(changes)?;
+    let (bytes, checked) = doc.verified(changes)?;
+    let mut options = formats::Options::for_path(&dest);
+    options.password = doc.options.password.clone();
+    options = options.pinned(&checked.layers);
+    let reopened = crate::codecs::decode(&bytes, &options);
+    if !formats::same_layers(&checked.layers, &reopened.layers)
+        || !formats::verified(&reopened.content, &checked.content)
+    {
+        return Err(
+            "Copie illisible à destination / Copy cannot be reopened at destination".into(),
+        );
+    }
     if crate::wgs::is_wgs_path(path)
         || !formats::companion_files(path, &bytes).is_empty()
         || !formats::companion_files(&dest, &bytes).is_empty()
@@ -107,7 +118,7 @@ fn create(s: &mut Workspace, revision: u32, name: String, changes: Vec<Change>) 
         let _ = std::fs::remove_file(dest);
         return Err(e.to_string());
     }
-    s.load(dest)
+    s.activate(crate::Document::new(dest, bytes, reopened, options))
 }
 #[tauri::command]
 pub async fn save_slot(revision: u32, name: String, changes: Vec<Change>) -> Result<Value> {

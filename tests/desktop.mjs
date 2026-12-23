@@ -22,7 +22,7 @@ await writeFile(
   '"appid" "43"\n"installdir" "AbsentGame"\n"name" "AbsentGame"',
 );
 const port = 20000 + Math.floor(Math.random() * 25000);
-const app = spawn(resolve("SaveVault-Universal-0.2.2.exe"), [], {
+const app = spawn(resolve("SaveVault-Universal-0.2.3.exe"), [], {
   windowsHide: true,
   env: {
     ...process.env,
@@ -68,7 +68,7 @@ try {
   await expect(p.getByText("SampleGame", { exact: true })).toBeVisible();
   await expect(p.getByText("AbsentGame", { exact: true })).toHaveCount(0);
   await p.getByRole("button", { name: "Jeux compatibles", exact: true }).click();
-  await expect(p.getByText("817", { exact: true })).toBeVisible();
+  await expect(p.getByText("1659", { exact: true })).toBeVisible();
 
   await p.getByLabel("Rechercher un jeu").fill("Palworld");
   await p.getByTitle("Palworld", { exact: true }).click();

@@ -5,6 +5,7 @@ export type Found = { path: string; label?: string; when?: number; size: number 
 export type Version = { key: string; name?: string; size: number; when: number };
 export type Doc = {
   fingerprint?: string;
+  unlocked?: boolean;
   spider?: { fields: Field[]; completion: number | null } | null;
   screen?: boolean;
   type?: "json" | "text" | "tree" | "binary";

@@ -1,5 +1,9 @@
 use universal_save_editor::formats::{self, Content, Decoded, Options};
 
+use base64::{
+    engine::general_purpose::{URL_SAFE, URL_SAFE_NO_PAD},
+    Engine as _,
+};
 use flate2::{
     read::{GzDecoder, ZlibDecoder},
     write::{GzEncoder, ZlibEncoder},
@@ -49,6 +53,8 @@ enum Wrap {
     Hex(bool),
     Uri,
     Length32,
+    Base64Url(bool),
+    Utf16(bool),
     Zlib,
     Gzip,
 }
@@ -71,6 +77,23 @@ fn unpack(b: &[u8]) -> Option<(Wrap, Vec<u8>)> {
     }
     if b.len() > MAX {
         return None;
+    }
+    if b.starts_with(&[0xff, 0xfe]) || b.starts_with(&[0xfe, 0xff]) {
+        if b.len() % 2 != 0 {
+            return None;
+        }
+        let little = b[0] == 0xff;
+        let words = b[2..].chunks_exact(2).map(|p| {
+            if little {
+                u16::from_le_bytes([p[0], p[1]])
+            } else {
+                u16::from_be_bytes([p[0], p[1]])
+            }
+        });
+        let text = char::decode_utf16(words)
+            .collect::<Result<String, _>>()
+            .ok()?;
+        return (text.len() <= MAX).then(|| (Wrap::Utf16(little), text.into_bytes()));
     }
     if b.starts_with(b"GCPF") && b.ends_with(b"GCPF") {
         let mode = word(b, 4)?;
@@ -133,6 +156,16 @@ fn unpack(b: &[u8]) -> Option<(Wrap, Vec<u8>)> {
         }
         return Some((Wrap::Uri, out));
     }
+    if b.len() >= 4
+        && b.iter()
+            .all(|c| c.is_ascii_alphanumeric() || b"-_=".contains(c))
+    {
+        let padded = b.ends_with(b"=");
+        let decoded = if padded { URL_SAFE } else { URL_SAFE_NO_PAD }
+            .decode(b)
+            .ok()?;
+        return Some((Wrap::Base64Url(padded), decoded));
+    }
     None
 }
 fn compress(mode: u32, data: &[u8]) -> std::io::Result<Vec<u8>> {
@@ -173,6 +206,23 @@ impl Wrap {
                 }
                 out.extend(b"GCPF");
                 out
+            }
+            Self::Base64Url(padded) => if padded { URL_SAFE } else { URL_SAFE_NO_PAD }
+                .encode(data)
+                .into_bytes(),
+            Self::Utf16(little) => {
+                let text =
+                    std::str::from_utf8(data).map_err(|_| std::io::ErrorKind::InvalidData)?;
+                std::iter::once(0xfeff)
+                    .chain(text.encode_utf16())
+                    .flat_map(|x| {
+                        if little {
+                            x.to_le_bytes()
+                        } else {
+                            x.to_be_bytes()
+                        }
+                    })
+                    .collect()
             }
             Self::Hex(upper) => {
                 let digits = if upper {
@@ -242,7 +292,7 @@ fn leaves(v: &Value, p: &str, m: &mut HashMap<String, usize>) -> Option<()> {
 fn wrapped_json(b: &[u8]) -> Option<TreeDoc> {
     let (layer, mut data) = unpack(b)?;
     let mut layers = vec![layer];
-    for _ in 0..3 {
+    for _ in 0..5 {
         if let Ok(v @ (Value::Object(_) | Value::Array(_))) = serde_json::from_slice::<Value>(&data)
         {
             let mut m = HashMap::new();
@@ -254,6 +304,9 @@ fn wrapped_json(b: &[u8]) -> Option<TreeDoc> {
                     Wrap::Godot(2, _) => "Godot GCPF (Zstd)",
                     Wrap::Godot(_, _) => "Godot GCPF (gzip)",
                     Wrap::Length32 => "Length32",
+                    Wrap::Base64Url(_) => "Base64 URL",
+                    Wrap::Utf16(true) => "UTF-16 LE",
+                    Wrap::Utf16(false) => "UTF-16 BE",
                     Wrap::Hex(_) => "Hex",
                     Wrap::Uri => "URL",
                     Wrap::Gzip => "gzip",
@@ -314,6 +367,8 @@ fn invalid_headers() {
     for b in [
         b"GCPF".as_slice(),
         b"%7B%GG",
+        &[0xff, 0xfe, 0x33],
+        b"eyJ4Ijoxff__",
         b"1234",
         b"GCPF000000000000GCPF",
     ] {
@@ -334,4 +389,27 @@ fn unity_length_json() {
     let out = t.to_bytes().unwrap();
     assert_eq!(wrapped_json(&out).unwrap().view, t.view);
     assert!(wrapped_json(&b[..b.len() - 1]).is_none());
+}
+
+#[test]
+fn nested_web_and_utf16_saves() {
+    for little in [true, false] {
+        for padding in [true, false] {
+            let raw = Wrap::Base64Url(padding)
+                .pack(
+                    &Wrap::Utf16(little)
+                        .pack(r#"{"name":"Zoë 🎮","coins":70}"#.as_bytes())
+                        .unwrap(),
+                )
+                .unwrap();
+            let mut t = wrapped_json(&raw).unwrap();
+            assert_eq!(t.to_bytes().unwrap(), raw);
+            t.set("/coins", serde_json::json!(42)).unwrap();
+            let output = t.to_bytes().unwrap();
+            let again = wrapped_json(&output).unwrap();
+            assert_eq!(again.view, t.view);
+            assert_eq!(again.view["name"], "Zoë 🎮");
+            assert_eq!(again.view["coins"], 42);
+        }
+    }
 }

@@ -4,7 +4,12 @@
 
 [Télécharger la version Windows x64](https://github.com/MohamedDaboub/save-vault-universal/releases/latest) · [Feuille de route](ROADMAP.md)
 
-## Version officielle 0.2 · build 0.2.2
+## Version officielle 0.2 · build 0.2.3
+
+- **Windows x64** · choisissez l’installeur EXE en français ou anglais, le paquet MSI pour Windows Installer, ou le portable sans installation. Utilisez un seul type d’installation. La mise à jour intégrée cible l’installeur EXE. Pour une installation gérée par MSI, désactivez la vérification au démarrage et mettez à jour avec le MSI.
+- [842 nouvelles entrées et six nouveaux écrans pour des formats précédemment hexadécimaux](docs/COMPARAISON.md). Le moteur Universal est fixé à la révision `b0b1120c`.
+- **Mode avancé → Déchiffrer** utilise le mot de passe connu du fichier ou l’identifiant Steam requis par le format. N’indiquez jamais un mot de passe de compte. La valeur reste en mémoire pour l’onglet et les copies ouvertes. Elle est absente des préférences et de l’historique. Une tentative refusée laisse le fichier et la vue intacts. L’export du décodage peut contenir des données en clair.
+- Prise en charge supplémentaire des codes JSON imbriqués Base64 URL et UTF-16 avec marque d’ordre des octets. Vérification du décodage sous le nom de destination avant la création d’une copie.
 
 - **Changer de jeu** liste les dossiers de la bibliothèque. Choisissez ensuite la sauvegarde. Les modifications restent dans leurs onglets. La flèche de retour, le bouton latéral de la souris et Alt + ← reviennent à la liste précédente.
 - **Mode avancé → Vue du jeu** conserve les écrans spécialisés. Pour les fichiers structurés, la vue guidée suggère des groupes d’après les noms des champs. Vérifiez le chemin de chaque valeur et les limites disponibles avant de confirmer.
@@ -15,7 +20,7 @@
 
 ## Ouvrir une partie
 
-1. Lancez **SaveVault-Universal-0.2.2.exe** à la racine. Le bouton **Essayer un exemple** ouvre un fichier JSON indépendant de vos jeux.
+1. Lancez **SaveVault-Universal-0.2.3.exe** à la racine. Le bouton **Essayer un exemple** ouvre un fichier JSON indépendant de vos jeux.
 2. Fermez le jeu avant toute modification. Gardez une copie externe pour les parties importantes. Réservez les modifications aux parties hors ligne.
 3. Dans **Bibliothèque**, choisissez une sauvegarde locale ou une installation Steam ou Epic. Dans **Jeux compatibles**, recherchez les entrées Universal avec Ctrl + K. Vous pouvez aussi choisir directement **Ouvrir un fichier** avec Ctrl + O.
 4. Filtrez les champs ou choisissez une section. Le cadenas signale les valeurs en lecture seule. La flèche à droite annule un changement.
@@ -49,7 +54,7 @@ Le **Guide d’utilisation** et la **Feuille de route** sont accessibles depuis 
 
 ## Couverture et limites
 
-- Le catalogue versionné contient 817 entrées. SaveVault en classe 762 avec écran dédié, 36 avec valeurs nommées et 19 en hexadécimal. Certaines entrées correspondent à des variantes ou types de fichiers d’un même titre. La compatibilité dépend du fichier et de la version du jeu.
+- Le catalogue versionné contient 1659 entrées. SaveVault en classe 1614 avec écran dédié, 32 avec valeurs nommées et 13 en hexadécimal. Certaines entrées correspondent à des variantes ou types de fichiers d’un même titre. La compatibilité dépend du fichier et de la version du jeu.
 - L’éditeur principal ouvre un fichier ordinaire de 512 Mio maximum. Il indexe jusqu’à 250 000 valeurs sur 128 niveaux et affiche 60 lignes par page. Les textes de plus de 64 Kio sont abrégés et verrouillés. Un fichier sans valeurs nommées peut être consulté en mode avancé.
 - Les sections sont déduites des groupes de premier niveau du fichier. Les noms et certaines descriptions viennent du jeu ou du moteur et peuvent conserver leur langue d’origine. Certaines erreurs du moteur restent en français.
 - Les fichiers de jeu restent sur l’appareil. Les jaquettes locales sont prioritaires. Sur Windows, les titres du catalogue et les jeux reconnus peuvent être recherchés par titre sur Steam, GOG et Epic via EGData. Le titre envoyé ne contient pas le chemin de sauvegarde. Les résultats sont mis en cache et la recherche en ligne peut être désactivée. Les dossiers personnalisés sans identifiant nécessitent une recherche manuelle. Les fichiers récents sont limités à six pour la session. Le thème, les favoris et la vue sont conservés localement.
@@ -85,7 +90,7 @@ Pour régénérer le catalogue navigateur après une mise à jour du moteur, uti
 
 ## Nouveautés de la 0.2
 
-Le filtre **Nouveautés** regroupe les 109 entrées ajoutées depuis la 0.1. Astroneer et Dead Cells bénéficient des écrans du moteur Universal mis à jour. Pour Control, SaveVault reconnaît les tables triées de variables de certains fichiers persistent.chunk et laisse Universal vérifier puis recalculer le CRC. Une partie des entrées en vue hexadécimale bénéficie maintenant d’une décompression avant la recherche de valeurs.
+Le filtre **Nouveautés** regroupe les 842 entrées ajoutées depuis la 0.2.2. Astroneer et Dead Cells bénéficient des écrans du moteur Universal mis à jour. Pour Control, SaveVault reconnaît les tables triées de variables de certains fichiers persistent.chunk et laisse Universal vérifier puis recalculer le CRC. Une partie des entrées en vue hexadécimale bénéficie maintenant d’une décompression avant la recherche de valeurs.
 
 ### Correctif 0.2.1 et chantier 0.3
 
@@ -93,7 +98,7 @@ Après compilation du portable Windows, `node tests/binary.mjs` vérifie la sais
 
 L’anglais est la langue initiale. Un choix de langue déjà enregistré reste prioritaire. Après configuration du dépôt de mises à jour, la recherche au démarrage est désactivable. L’installation demande toujours une intervention.
 
-- Le module d’édition binaire interprète les valeurs à la position sélectionnée en petit-boutiste. Sélectionnez le format, saisissez la valeur et cliquez sur **Appliquer**. Les modifications restent en attente jusqu’à validation. Les 19 entrées Hex ne disposent pas encore d’un schéma complet.
+- Le module d’édition binaire interprète les valeurs à la position sélectionnée en petit-boutiste. Sélectionnez le format, saisissez la valeur et cliquez sur **Appliquer**. Les modifications restent en attente jusqu’à validation. Les 13 entrées Hex ne disposent pas encore d’un schéma complet.
 - Godot 4 accepte des dictionnaires et tableaux simples de `store_var`. Les nombres et booléens sont modifiables. Les chaînes sont conservées. Les objets et conteneurs typés restent exclus.
 - Le JSON précédé de sa taille sur quatre octets est pris en charge, notamment pour des formats personnalisés de type Unity. Le lecteur de secours Unreal recherche les propriétés numériques balisées quand le fichier reste binaire. Les tests de Ren’Py couvrent les protocoles 2 et 5.
 - Le catalogue embarque 81 associations Steam supplémentaires. Les images nécessitent une connexion ou une jaquette locale.
@@ -130,17 +135,17 @@ Pour vérifier localement les fichiers DAT1, définissez `DAT1_SAMPLES` sur un d
 
 ## Versions Windows et mises à jour
 
-La version affichée 0.2 correspond à 0.2.2. Le dépôt de mises à jour officiel est `MohamedDaboub/save-vault-universal`. Le [module de mise à jour Tauri](https://v2.tauri.app/plugin/updater/) vérifie la signature de l’installeur NSIS Windows x64. Cette signature est distincte de la signature Windows Authenticode. L’installation depuis la version portable lance aussi l’installeur et laisse le fichier portable à son emplacement.
+La version affichée 0.2 correspond à 0.2.3. Le dépôt de mises à jour officiel est `MohamedDaboub/save-vault-universal`. Le [module de mise à jour Tauri](https://v2.tauri.app/plugin/updater/) vérifie la signature de l’installeur NSIS Windows x64. Cette signature est distincte de la signature Windows Authenticode. L’installation depuis la version portable lance aussi l’installeur et laisse le fichier portable à son emplacement.
 
 1. Conservez une copie sécurisée hors du dépôt de `%USERPROFILE%\.tauri\savevault-universal.key` et du fichier public associé. La clé publique est intégrée dans `src-tauri/tauri.conf.json`. Gardez la même paire pour toute la série. La compilation accepte aussi `TAURI_SIGNING_PRIVATE_KEY` et `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`. Ne publiez jamais la clé privée.
-2. Pour un essai sans dépôt, `npm run release` produit un installeur et son fichier .sig dans `release/local-0.2.2/`. Renseignez ensuite le dépôt public dans Paramètres pour contrôler les mises à jour.
+2. Pour un essai sans dépôt, `npm run release` produit un installeur et son fichier .sig dans `release/local-0.2.3/`. Renseignez ensuite le dépôt public dans Paramètres pour contrôler les mises à jour.
 3. Pour une distribution, lancez `npm run release -- propriétaire/dépôt` avec le vrai nom GitHub. Le programme mémorise ce dépôt par défaut. La commande prépare les fichiers localement, sans envoi.
-4. Créez une release GitHub publique stable, avec le tag exact `v0.2.2`. Joignez les trois fichiers de `release/v0.2.2/` sans les renommer, y compris `latest.json`. Fournissez également les sources et mentions requises par les licences.
+4. Créez une release GitHub publique stable, avec le tag exact `v0.2.3`. Joignez les fichiers de `release/v0.2.3/` sans les renommer, y compris `latest.json`. Fournissez également les sources et mentions requises par les licences.
 5. Pour la suite, augmentez la version dans package.json, package-lock.json, src-tauri/Cargo.toml et src-tauri/tauri.conf.json. Actualisez le titre et les libellés de version, puis répétez la génération et la publication avec le nouveau tag. Vérifiez depuis Paramètres sur la version précédente. L’utilisateur choisit quand installer après avoir enregistré ses brouillons.
 
 ## Provenance
 
 - [Save Vault · MohamedDaboub](https://github.com/MohamedDaboub/save-vault/tree/028f09200145b9506c414cdc5c73d7966f444a01). Base React, composants d’interface, thèmes, barre latérale, cartes, traductions, gestion des archives et des médias, détection et base de chemins. Le dépôt consulté ne contient pas de fichier de licence explicite. Clarifier les droits sur ces éléments avant toute redistribution.
-- [Universal Save Editor · Lucasifium](https://github.com/Lucasifium/universal-save-editor/tree/fecec222b7690328c601add32d7f90f4d5390681). Moteur, catalogue, écrans avancés et fixture Ren’Py. Copyright 2026 Lucasifium, GPL-3.0-or-later. Voir [LICENSE](LICENSE) et [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+- [Universal Save Editor · Lucasifium](https://github.com/Lucasifium/universal-save-editor/tree/b0b1120c8af79487c1186e86e66d9981adc16373). Moteur, catalogue, écrans avancés et fixture Ren’Py. Copyright 2026 Lucasifium, GPL-3.0-or-later. Voir [LICENSE](LICENSE) et [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 - [gvas · localcc](https://github.com/localcc/gvas). Fichier de test Palworld repris de Save Vault, sous [licence MIT](src-tauri/fixtures/LICENSE-gvas).
 - [Illustration originale de la bannière](public/vallee.png) créée avec imagegen. [Consigne de génération](PROMPT.md).

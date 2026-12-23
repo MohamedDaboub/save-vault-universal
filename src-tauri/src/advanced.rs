@@ -4,10 +4,7 @@ use crate::{
 };
 use serde_json::{json, Value};
 use std::path::PathBuf;
-use universal_save_editor::{
-    backups,
-    formats::{Content, Options},
-};
+use universal_save_editor::{backups, formats::Content};
 
 #[tauri::command]
 pub async fn inspect(
@@ -67,10 +64,7 @@ pub async fn compare(revision: u32, key: Option<String>) -> Result<Option<Value>
         } else {
             return Ok(None);
         };
-        let other = crate::codecs::decode(
-            &read(&path)?,
-            &Options::for_path(&doc.path).pinned(&doc.data.layers),
-        );
+        let other = crate::codecs::decode(&read(&path)?, &doc.options.pinned(&doc.data.layers));
         let mut rows = vec![];
         if let (Some(a), Some(b)) = (root(&doc.data.content), root(&other.content)) {
             differences("", a, b, &mut rows, 0);

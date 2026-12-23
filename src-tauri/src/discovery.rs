@@ -172,6 +172,11 @@ fn bases_for(base: Base, steam_libs: &[PathBuf], steam_userdata: &[PathBuf]) -> 
             v
         }
         Base::Documents => documents_all(),
+        Base::PublicDocuments => env_path("PUBLIC")
+            .map(|p| p.join("Documents"))
+            .filter(|p| fs_is_real_dir(p))
+            .into_iter()
+            .collect(),
         Base::SavedGames => saved_games_all(),
         Base::UserProfile => dirs::home_dir()
             .filter(|p| fs_is_real_dir(p))

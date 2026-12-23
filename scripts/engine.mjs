@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
-const revision = "fecec222b7690328c601add32d7f90f4d5390681";
+const revision = "b0b1120c8af79487c1186e86e66d9981adc16373";
 const git = (...args) =>
   execFileSync("git", ["-C", "engine", ...args], { encoding: "utf8" }).trim();
 if (!existsSync("engine/.git")) execFileSync("git", ["init", "engine"]);
@@ -13,6 +13,7 @@ const src = "engine/src/lib.rs";
 if (
   existsSync(src) &&
   [
+    "fecec222b7690328c601add32d7f90f4d5390681",
     "82c2aaeb00255613be48a1e52ab6c907cf71abb1",
     "9ce208dc39abf8768524014480b5f887d455dbf3",
   ].includes(git("rev-parse", "HEAD"))

@@ -32,7 +32,7 @@ const result = spawnSync(
     "build",
     "--ci",
     "--bundles",
-    "nsis",
+    "nsis,msi",
     "--config",
     JSON.stringify({ bundle: { createUpdaterArtifacts: true } }),
   ],
@@ -44,6 +44,8 @@ const signature = readFileSync(path + ".sig", "utf8").trim();
 const file = "SaveVault-Universal-" + version + "-x64-setup.exe";
 const dir = "release/" + (repo ? "v" : "local-") + version + "/";
 mkdirSync(dir, { recursive: true });
+const msi = "src-tauri/target/release/bundle/msi/" + productName + "_" + version + "_x64_en-US.msi";
+copyFileSync(msi, dir + "SaveVault-Universal-" + version + "-x64.msi");
 copyFileSync(path, dir + file);
 copyFileSync(path + ".sig", dir + file + ".sig");
 if (!repo) {

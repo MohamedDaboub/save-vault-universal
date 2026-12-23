@@ -15,6 +15,7 @@ const MAX_FIELDS: usize = 250_000;
 pub struct Document {
     pub path: PathBuf,
     original: Vec<u8>,
+    pub(crate) options: Options,
     pub data: Decoded,
     pub panel: Option<crate::panel::Panel>,
     pointers: Vec<String>,
@@ -95,23 +96,50 @@ pub(crate) fn read(path: &Path) -> Result<Vec<u8>> {
 impl Document {
     pub fn open(path: PathBuf) -> Result<Self> {
         let original = read(&path)?;
-        let data = crate::codecs::decode(&original, &Options::for_path(&path));
-        Ok(Self::new(path, original, data))
+        let options = Options::for_path(&path);
+        let data = crate::codecs::decode(&original, &options);
+        Ok(Self::new(path, original, data, options))
+    }
+    // Only pass a user-supplied password to Universal. Never include it in summaries or preferences.
+    pub fn unlock(&mut self, password: String) -> Result<()> {
+        self.unchanged()?;
+        if password.is_empty() || password.len() > 1024 {
+            return Err("Invalid input".into());
+        }
+        let mut options = self.options.pinned(&self.data.layers);
+        options.password = Some(password);
+        let data = crate::codecs::decode(&self.original, &options);
+        if data.layers.is_empty() || formats::same_layers(&self.data.layers, &data.layers) {
+            return Err("Format non reconnu ou identifiant incorrect / Unrecognized format or incorrect credential".into());
+        }
+        *self = Self::new(
+            self.path.clone(),
+            std::mem::take(&mut self.original),
+            data,
+            options,
+        );
+        Ok(())
     }
     pub fn change_entry(&mut self, entry: String) -> Result<()> {
         self.unchanged()?;
-        let mut opts = Options::for_path(&self.path);
+        let mut opts = self.options.clone();
         opts.zip_entry = Some(entry);
         let data = crate::codecs::decode(&self.original, &opts);
-        *self = Self::new(self.path.clone(), std::mem::take(&mut self.original), data);
+        *self = Self::new(
+            self.path.clone(),
+            std::mem::take(&mut self.original),
+            data,
+            opts,
+        );
         Ok(())
     }
-    fn new(path: PathBuf, original: Vec<u8>, data: Decoded) -> Self {
+    pub(crate) fn new(path: PathBuf, original: Vec<u8>, data: Decoded, options: Options) -> Self {
         let mut pointers = vec![];
         let clipped = root(&data.content).is_some_and(|v| !index(v, "", &mut pointers, 0));
         Self {
             path,
             original,
+            options,
             data,
             panel: None,
             pointers,
@@ -199,7 +227,7 @@ impl Document {
         use sha2::{Digest, Sha256};
         json!({"fingerprint":format!("{:x}",Sha256::digest(&self.original)),"file":self.path.file_name().unwrap_or_default().to_string_lossy(),"path":self.path,
             "sections":sections,"screen":screen.is_some(),"type":match content {Content::Binary(_)=>"binary",Content::Text(_)=>"text",Content::Json{..}=>"json",_=>"tree"},"entries":self.data.zip_entries, "layers":self.data.layers.iter().map(formats::Layer::name).collect::<Vec<_>>(),
-            "spider":spider,"game":game,"format":formats::describe(&self.data.layers,content),
+            "unlocked":self.options.password.is_some(),"spider":spider,"game":game,"format":formats::describe(&self.data.layers,content),
             "size":self.original.len(),"count":self.pointers.len(),"clipped":self.clipped,
             "note":note.or(self.data.hint.as_ref()),"versions":versions})
     }
@@ -407,7 +435,7 @@ impl Document {
     }
     pub fn verified(&self, changes: Vec<Change>) -> Result<(Vec<u8>, Decoded)> {
         let edited = self.preview(changes)?;
-        let opts = Options::for_path(&self.path).pinned(&self.data.layers);
+        let opts = self.options.pinned(&self.data.layers);
         let bytes = formats::encode(&self.data.layers, &edited)?;
         let check = crate::codecs::decode(&bytes, &opts);
         if !formats::same_layers(&self.data.layers, &check.layers)
@@ -423,7 +451,7 @@ impl Document {
             .find(|b| b.path == Path::new(key))
             .ok_or("Copie introuvable")?;
         let bytes = read(&version.path)?;
-        let data = crate::codecs::decode(&bytes, &Options::for_path(&self.path));
+        let data = crate::codecs::decode(&bytes, &self.options);
         self.replace(bytes, data, Some(&version.path))
     }
     fn replace(&mut self, bytes: Vec<u8>, data: Decoded, keep: Option<&Path>) -> Result<()> {
@@ -451,7 +479,7 @@ impl Document {
                 )
             })?;
         }
-        *self = Self::new(path.clone(), bytes, data);
+        *self = Self::new(path.clone(), bytes, data, self.options.clone());
         Ok(())
     }
 }
@@ -463,6 +491,29 @@ mod tests {
             pointer: p.into(),
             value: v.into(),
         }
+    }
+    #[test]
+    fn encrypted_roundtrip() {
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("slot.es3");
+        let password = "local-fixture-023";
+        let layer = formats::Layer::Es3 {
+            password: password.into(),
+            iv: vec![4; 16],
+        };
+        let raw =
+            formats::encode(&[layer], &Content::Text(r#"{"coins":17,"level":3}"#.into())).unwrap();
+        fs::write(&file, &raw).unwrap();
+        let mut d = Document::open(file.clone()).unwrap();
+        assert!(d.unlock("wrong".into()).is_err());
+        assert_eq!(fs::read(&file).unwrap(), raw);
+        d.unlock(password.into()).unwrap();
+        assert!(!d.summary().to_string().contains(password));
+        let (bytes, check) = d.verified(vec![change("/coins", "45")]).unwrap();
+        assert_ne!(raw, bytes);
+        assert_eq!(root(&check.content).unwrap()["coins"], 45);
+        assert_eq!(root(&check.content).unwrap()["level"], 3);
+        assert_eq!(fs::read(&file).unwrap(), raw);
     }
     #[test]
     fn guided_editable_groups() {

@@ -8,6 +8,14 @@ export function Guide({ go }: { go: (page: Page) => void }) {
   const topics: [Page, string, string][] = [
     [
       "editor",
+      L("Ouvrir une sauvegarde protégée", "Open a protected save"),
+      L(
+        "Dans Mode avancé, choisissez Déchiffrer. Selon le jeu, entrez le mot de passe connu du fichier ou votre identifiant Steam à 17 chiffres. Ne saisissez jamais le mot de passe de votre compte. Le traitement est local. Enregistrez une copie et vérifiez son chargement. Exporter le décodage produit des données en clair.",
+        "In Advanced mode, select Decrypt. Enter the known file password or your 17-digit Steam ID as required by the game. Never enter your account password. Processing is local. Save a copy and check that it loads. Export decoded data produces a plaintext file.",
+      ),
+    ],
+    [
+      "editor",
       L("Spider-Man · progression et jetons", "Spider-Man · progress and tokens"),
       L(
         "Sur une partie Remastered reconnue, modifiez le niveau, l’expérience ou les points à dépenser en jeu. Les 33 indicateurs de compétence présumés sont classés par identifiant. Saisissez une quantité ou une variation entre deux parties et validez l’association si une seule pile correspond. Créez une copie, vérifiez son chargement puis notez le résultat. Les champs sont expérimentaux.",
@@ -174,8 +182,8 @@ export function Roadmap() {
     [
       L("0.2 · Disponible", "0.2 · Available"),
       L(
-        "Éditeur Spider-Man Remastered, catalogue de 817 entrées et variables Northlight. Après l’écriture, indiquez la plateforme, la version du jeu et le résultat du chargement.",
-        "Spider-Man Remastered editor, 817 catalog entries and Northlight variables. After saving, record the platform, game version and load result.",
+        "Éditeur Spider-Man Remastered, catalogue de 1659 entrées et variables Northlight. Après l’écriture, indiquez la plateforme, la version du jeu et le résultat du chargement.",
+        "Spider-Man Remastered editor, 1659 catalog entries and Northlight variables. After saving, record the platform, game version and load result.",
       ),
     ],
     [
@@ -222,7 +230,9 @@ export function Roadmap() {
       <div className="timeline">
         {stages.map(([h, p], i) => (
           <article key={h}>
-            <span>{i < 2 || i===3 || i===4 ? <CheckCircle2 /> : i === 2 ? <FlaskConical /> : <Compass />}</span>
+            <span>
+              {i < 2 || i === 3 || i === 4 ? <CheckCircle2 /> : i === 2 ? <FlaskConical /> : <Compass />}
+            </span>
             <div>
               <h3>{h}</h3>
               <p>{p}</p>
