@@ -140,7 +140,7 @@ export function Sidebar({ page, go, recent, openRecent, favorites, dirty, mobile
         <div className="engine">
           <i />
           {native ? L("Moteur Universal", "Universal engine") : L("Mode navigateur", "Browser mode")}
-          <span>v0.2</span>
+          <span>v0.2.5.1</span>
         </div>
       </div>
     </>

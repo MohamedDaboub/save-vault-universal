@@ -13,6 +13,9 @@ if (
   !readFileSync("src-tauri/Cargo.toml", "utf8").includes('version = "' + version + '"')
 )
   throw Error("Versions incohérentes");
+// Tauri, Cargo and Windows Installer use a monotonically increasing three-part version.
+const { releaseVersion = version } = JSON.parse(readFileSync("package.json","utf8"));
+if (!/^\d+\.\d+\.\d+(?:\.\d+)?$/.test(releaseVersion)) throw Error("Invalid release number");
 const key = join(homedir(), ".tauri", "savevault-universal.key");
 if (
   !process.env.TAURI_SIGNING_PRIVATE_KEY &&
@@ -41,22 +44,22 @@ const result = spawnSync(
 if (result.status !== 0) process.exit(result.status || 1);
 const path = "src-tauri/target/release/bundle/nsis/" + productName + "_" + version + "_x64-setup.exe";
 const signature = readFileSync(path + ".sig", "utf8").trim();
-const file = "SaveVault-Universal-" + version + "-x64-setup.exe";
-const dir = "release/" + (repo ? "v" : "local-") + version + "/";
+const file = "SaveVault-Universal-" + releaseVersion + "-x64-setup.exe";
+const dir = "release/" + (repo ? "v" : "local-") + releaseVersion + "/";
 mkdirSync(dir, { recursive: true });
 const msi = "src-tauri/target/release/bundle/msi/" + productName + "_" + version + "_x64_en-US.msi";
-copyFileSync(msi, dir + "SaveVault-Universal-" + version + "-x64.msi");
+copyFileSync(msi, dir + "SaveVault-Universal-" + releaseVersion + "-x64.msi");
 copyFileSync(path, dir + file);
 copyFileSync(path + ".sig", dir + file + ".sig");
 if (!repo) {
   console.log("Installeur local signé dans " + dir);
   process.exit(0);
 }
-const url = "https://github.com/" + repo + "/releases/download/v" + version + "/" + file;
+const url = "https://github.com/" + repo + "/releases/download/v" + releaseVersion + "/" + file;
 writeFileSync(
   dir + "latest.json",
   JSON.stringify(
-    { version, pub_date: new Date().toISOString(), platforms: { "windows-x86_64": { signature, url } } },
+    { version, notes: "SaveVault Universal " + releaseVersion, pub_date: new Date().toISOString(), platforms: { "windows-x86_64": { signature, url } } },
     null,
     2,
   ),

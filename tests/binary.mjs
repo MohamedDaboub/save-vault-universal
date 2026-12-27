@@ -107,7 +107,7 @@ const fixture = process.env.TEST_HP
       ? "slot-remnant.sav"
       : "slot-preview.save";
 const port = 20000 + Math.floor(Math.random() * 25000);
-const app = spawn(resolve("SaveVault-Universal-0.2.5.exe"), [], {
+const app = spawn(resolve("SaveVault-Universal-0.2.5.1.exe"), [], {
   windowsHide: true,
   env: {
     ...process.env,

@@ -1,5 +1,5 @@
 import { History } from "./Validation";
-import legacy from "@/lib/v022-titles.json";
+import legacy from "@/lib/v025-titles.json";
 const previous = new Set(legacy);
 import { useApp } from "@/vault/store";
 import { pickPath } from "@/vault/api";

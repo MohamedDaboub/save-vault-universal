@@ -523,6 +523,34 @@ mod tests {
         }
     }
     #[test]
+    fn battlefield_profile_roundtrip() {
+        // Minimal offline profile. No player data or game assets.
+        let mut bytes = vec![];
+        for word in [8u32, u32::MAX, 13, 0, 0, 0, 0, 0, 3] {
+            bytes.extend(word.to_le_bytes());
+        }
+        for (key, value) in [("sp01h_00", "1.000000"), ("kills", "42.000000"), ("deaths", "7.000000")] {
+            bytes.extend(3u32.to_le_bytes());
+            for text in [key, value] {
+                bytes.extend((text.len() as u32 + 1).to_le_bytes());
+                bytes.extend(text.as_bytes());
+                bytes.push(0);
+            }
+        }
+        let length = bytes.len() as u32 - 16;
+        bytes[12..16].copy_from_slice(&length.to_le_bytes());
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("GameSettings.bin");
+        fs::write(&file, &bytes).unwrap();
+        let doc = Document::open(file.clone()).unwrap();
+        assert_eq!(doc.summary()["screen"], true);
+        let (_, decoded) = doc.verified(vec![change("/Statistics/Kills", "132")]).unwrap();
+        let stats = &root(&decoded.content).unwrap()["Statistics"];
+        assert_eq!(stats["Kills"], 132);
+        assert_eq!(stats["Deaths"], 7);
+        assert_eq!(fs::read(file).unwrap(), bytes);
+    }
+    #[test]
     fn encrypted_roundtrip() {
         let dir = tempfile::tempdir().unwrap();
         let file = dir.path().join("slot.es3");

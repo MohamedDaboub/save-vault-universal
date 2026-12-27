@@ -198,8 +198,8 @@ export function Roadmap() {
     [
       L("0.2 · Disponible", "0.2 · Available"),
       L(
-        "Éditeur Spider-Man Remastered, catalogue de 1659 entrées et variables Northlight. Après l’écriture, indiquez la plateforme, la version du jeu et le résultat du chargement.",
-        "Spider-Man Remastered editor, 1659 catalog entries and Northlight variables. After saving, record the platform, game version and load result.",
+        "0.2.5.1 · Universal 1.0.2, 1 776 entrées, dont 117 nouveautés. Après l’écriture, indiquez la plateforme, la version du jeu et le résultat du chargement.",
+        "0.2.5.1 · Universal 1.0.2, 1,776 entries including 117 new titles and variants. After saving, record the platform, game version and load result.",
       ),
     ],
     [

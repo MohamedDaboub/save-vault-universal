@@ -10,10 +10,17 @@ test.beforeEach(async ({ page }, info) => {
 });
 test("catalogue, favoris et mobile", async ({ page }) => {
   await page.getByRole("button", { name: "Jeux compatibles", exact: true }).click();
-  await expect(page.getByText("1659", { exact: true })).toBeVisible();
+  await expect(page.getByText("1776", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: /Nouveautés/ }).click();
   await expect(page.locator(".game-card")).toHaveCount(40);
-  await expect(page.getByTitle("20 Minutes Till Dawn", { exact: true })).toBeVisible();
+  await expect(page.getByTitle("ABZÛ", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Nouveautés.*117/ })).toBeVisible();
+  await page.getByLabel("Rechercher un jeu").fill("battlefield");
+  await expect(page.locator(".game-card")).toHaveCount(6);
+  await page.getByTitle("Battlefield 1", { exact: true }).click();
+  await expect(page.getByText("PROFSAVE", { exact: true })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.getByLabel("Rechercher un jeu").clear();
   await page.getByRole("button", { name: /Nouveautés/ }).click();
   await page.getByLabel("Rechercher un jeu").fill("elden ring");
   await page.getByLabel("Ajouter aux favoris · Elden Ring", { exact: true }).click();
@@ -200,9 +207,9 @@ test("pagination et masquage du menu persistants", async ({ page }) => {
   await count.selectOption("20");
   await expect(cards).toHaveCount(20);
   await page.getByText("Suivant ›").first().click();
-  await expect(page.getByText("2 / 83", { exact: true }).first()).toBeVisible();
+  await expect(page.getByText("2 / 89", { exact: true }).first()).toBeVisible();
   await count.selectOption("0");
-  await expect(cards).toHaveCount(1659);
+  await expect(cards).toHaveCount(1776);
   await count.selectOption("20");
   await page.getByRole("button", { name: "Paramètres", exact: true }).click();
   for (const label of ["Chemins dans le menu", "Fichiers récents dans le menu"])

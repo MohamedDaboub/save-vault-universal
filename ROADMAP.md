@@ -22,6 +22,12 @@ Les versions 0.1 et 0.2 sont disponibles. Les autres étapes sont des objectifs 
 - Ouverture locale avec mot de passe connu ou identifiant de jeu, vérification des copies avant écriture et lecture des codes JSON imbriqués.
 - Installeur Windows EXE avec choix du français ou de l’anglais, paquet MSI et portable x64.
 
+## 0.2.5.1 · Catalogue Universal 1.0.2
+
+- 117 entrées supplémentaires, pour un total de 1 776. Le filtre Nouveautés compare les titres à la 0.2.5.
+- Vérification sur un profil Battlefield Bad Company 2 synthétique et contrôle de la cohérence des catalogues français et anglais.
+- [Liste des ajouts et fichiers pris en charge](docs/COMPARAISON.md).
+
 ## 0.3 · Formats de moteurs en cours
 
 Première étape livrée en 0.2.1. Le lecteur Godot 4 couvre des tableaux et dictionnaires simples. Le moteur reconnaît le JSON préfixé par sa longueur et certaines propriétés numériques Unreal. Les tests de Ren’Py couvrent les protocoles 2 et 5. Les 11 entrées Hex restantes bénéficient de la lecture et de la saisie numériques par position. Les schémas propres aux jeux restent à établir.
