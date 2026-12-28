@@ -158,7 +158,12 @@ impl Document {
             other => other.and_then(|g| g.name()),
         };
         title
-            .or_else(|| game_match::by_path(path).map(|g| g.name))
+            .or_else(|| path.parent().and_then(crate::discovery::ubi_title))
+            .or_else(|| {
+                game_match::by_path(path)
+                    .filter(|g| crate::discovery::ubi_family(g.name).is_none())
+                    .map(|g| g.name)
+            })
             .or_else(|| {
                 universal_save_editor::games::GAMES
                     .iter()
@@ -201,7 +206,12 @@ impl Document {
         } else {
             screen
                 .and_then(|s| s.name())
-                .or_else(|| game_match::by_path(&self.path).map(|g| g.name))
+                .or_else(|| self.path.parent().and_then(crate::discovery::ubi_title))
+                .or_else(|| {
+                    game_match::by_path(&self.path)
+                        .filter(|g| crate::discovery::ubi_family(g.name).is_none())
+                        .map(|g| g.name)
+                })
         };
         let note = match content {
             Content::Tree(t) => t.note.as_ref(),
@@ -233,7 +243,7 @@ impl Document {
         }
         use sha2::{Digest, Sha256};
         json!({"fingerprint":format!("{:x}",Sha256::digest(&self.original)),"file":self.path.file_name().unwrap_or_default().to_string_lossy(),"path":self.path,
-            "okami":crate::okami::slots(self),"layout":content.kind(),"card":crate::probes::card(&self.data.layers),"sections":sections,"screen":screen.is_some(),"type":match content {Content::Binary(_)=>"binary",Content::Text(_)=>"text",Content::Json{..}=>"json",_=>"tree"},"entries":self.data.zip_entries, "layers":self.data.layers.iter().map(formats::Layer::name).collect::<Vec<_>>(),
+            "artwork":crate::probes::artwork(self),"okami":crate::okami::slots(self),"layout":content.kind(),"card":crate::probes::card(&self.data.layers),"sections":sections,"screen":screen.is_some(),"type":match content {Content::Binary(_)=>"binary",Content::Text(_)=>"text",Content::Json{..}=>"json",_=>"tree"},"entries":self.data.zip_entries, "layers":self.data.layers.iter().map(formats::Layer::name).collect::<Vec<_>>(),
             "unlocked":self.options.password.is_some(),"spider":spider,"game":game,"format":formats::describe(&self.data.layers,content),
             "size":self.original.len(),"count":self.pointers.len(),"clipped":self.clipped,
             "note":note.or(self.data.hint.as_ref()),"versions":versions})
@@ -529,7 +539,11 @@ mod tests {
         for word in [8u32, u32::MAX, 13, 0, 0, 0, 0, 0, 3] {
             bytes.extend(word.to_le_bytes());
         }
-        for (key, value) in [("sp01h_00", "1.000000"), ("kills", "42.000000"), ("deaths", "7.000000")] {
+        for (key, value) in [
+            ("sp01h_00", "1.000000"),
+            ("kills", "42.000000"),
+            ("deaths", "7.000000"),
+        ] {
             bytes.extend(3u32.to_le_bytes());
             for text in [key, value] {
                 bytes.extend((text.len() as u32 + 1).to_le_bytes());
@@ -544,7 +558,9 @@ mod tests {
         fs::write(&file, &bytes).unwrap();
         let doc = Document::open(file.clone()).unwrap();
         assert_eq!(doc.summary()["screen"], true);
-        let (_, decoded) = doc.verified(vec![change("/Statistics/Kills", "132")]).unwrap();
+        let (_, decoded) = doc
+            .verified(vec![change("/Statistics/Kills", "132")])
+            .unwrap();
         let stats = &root(&decoded.content).unwrap()["Statistics"];
         assert_eq!(stats["Kills"], 132);
         assert_eq!(stats["Deaths"], 7);

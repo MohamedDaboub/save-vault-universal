@@ -601,7 +601,7 @@ function Workspace() {
                 <Preferences catalog={games} />
                 <PortablePreferences favorites={names} restore={setFav} />
                 {native && <UpdateSettings unsaved={unsaved} lock={setBusy} />}
-                <h2 className="mt-8">SaveVault Universal 0.2.5.1</h2>
+                <h2 className="mt-8">SaveVault Universal 0.2.5.2</h2>
 
                 <p>
                   {L(

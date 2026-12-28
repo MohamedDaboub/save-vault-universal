@@ -1,3 +1,5 @@
+import { CardArt } from "./CardArt";
+import { names } from "@/lib/resources";
 import { useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { Crosshair, ScanSearch } from "lucide-react";
@@ -151,6 +153,10 @@ export function profiles() {
   ];
 }
 export function identify(doc: Doc, alias = "") {
+  if (doc.artwork)
+    return doc.artwork.system === 1
+      ? "PlayStation · PS1"
+      : "PlayStation 2 · PCSX2";
   const items = profiles();
   for (const text of [doc.layers?.join(" "), doc.game, alias, doc.path]) {
     if (!text) continue;
@@ -189,6 +195,7 @@ export function BinaryProfiles(props: EditorProps) {
   const { settings } = useApp();
   const alias = settings.gameNames[doc.path.replace(/[\\/][^\\/]+$/, "")];
   const items = profiles();
+  const [source, selectSlot] = useState(1);
   const [title, pick] = useState(() => identify(doc, alias));
   const game = items.find((g) => g.title === title);
   const layer = doc.layers?.join(" ") || "";
@@ -214,7 +221,8 @@ export function BinaryProfiles(props: EditorProps) {
           ))}
         </select>
       </div>
-      {doc.okami && <OkamiSlots {...props} />}
+      {doc.okami && <OkamiSlots {...props} source={source} pick={selectSlot} />}
+      {doc.artwork && <CardArt {...props} />}
       {doc.card && (
         <div className="grid gap-3 rounded-xl border border-current/10 p-4">
           <strong className="break-all">
@@ -260,7 +268,7 @@ export function BinaryProfiles(props: EditorProps) {
           </div>
         </div>
       )}
-      {game && (
+      {game && !doc.artwork && (
         <>
           <p className="text-sm text-fg-muted">{game.hint}</p>
           {blocked ? (
@@ -271,26 +279,29 @@ export function BinaryProfiles(props: EditorProps) {
               )}
             </p>
           ) : (
-            <Probe
-              profile={title}
-              key={title}
-              {...props}
-              fields={game.fields}
-            />
+            <>
+              <Probe
+                slot={doc.okami ? source : null}
+                profile={title}
+                key={title}
+                {...props}
+                fields={game.fields}
+              />
+            </>
           )}
         </>
       )}
     </div>
   );
 }
-function Probe({
-  profile,
-  doc,
-  busy,
-  change,
-  edits,
-  fields,
-}: EditorProps & { fields: string[]; profile: string }) {
+function Probe(
+  props: EditorProps & {
+    fields: string[];
+    profile: string;
+    slot: number | null;
+  },
+) {
+  const { profile, doc, busy, change, edits, fields, slot } = props;
   const [field, setField] = useState(fields[0]),
     [kind, setKind] = useState<Kind>("u32"),
     [now, current] = useState(""),
@@ -316,7 +327,9 @@ function Probe({
         try {
           const saved = JSON.parse(raw) as Binding;
           const { pos, kind: k } = saved;
-          const width = Object.prototype.hasOwnProperty.call(limits, k) ? encode("0", k)?.length : 0;
+          const width = Object.prototype.hasOwnProperty.call(limits, k)
+            ? encode("0", k)?.length
+            : 0;
           if (
             !width ||
             !Number.isSafeInteger(pos) ||
@@ -330,7 +343,8 @@ function Probe({
           );
           const context = data.bytes.slice(0, width + 24);
           if (
-            !saved.signature || data.size !== saved.size ||
+            !saved.signature ||
+            data.size !== saved.size ||
             context.length !== width + 24 ||
             (await signature(context, width)) !== saved.signature
           )
@@ -394,6 +408,25 @@ function Probe({
   }
   return (
     <section className="grid gap-4 rounded-2xl border border-current/10 p-5">
+      <Counters
+        {...props}
+        key={[profile, doc.revision, slot].join(":")}
+        prefill={(width, value) => {
+          if (pending) return;
+          reset();
+          setKind(("u" + width * 8) as Kind);
+          current(value);
+          previous("");
+        }}
+      />
+      {slot && (
+        <strong>
+          {L(
+            "Recherche manuelle dans tout le fichier",
+            "Manual search across all slots",
+          )}
+        </strong>
+      )}
       {detected.length > 0 && (
         <div className="grid gap-2">
           <strong>{L("Repères personnels", "Personal mappings")}</strong>
@@ -665,9 +698,14 @@ function Probe({
   );
 }
 
-function OkamiSlots({ doc, edits, busy }: EditorProps) {
-  const [source, pick] = useState(1),
-    [target, destination] = useState(2),
+function OkamiSlots({
+  doc,
+  edits,
+  busy,
+  source,
+  pick,
+}: EditorProps & { source: number; pick: (i: number) => void }) {
+  const [target, destination] = useState(2),
     [writing, wait] = useState(false);
   const slots = doc.okami!;
   const id = (i: number) => slots[i - 1].same ?? i;
@@ -789,4 +827,224 @@ function decode(b: number[], k: Kind) {
     case "u8":
       return String(v.getUint8(0));
   }
+}
+
+type Label = { pos: number; label: string; digits: string };
+type Delta = {
+  count: number;
+  changed: number;
+  hits: { pos: number; before: string; now: string }[];
+};
+function Counters({
+  doc,
+  change,
+  busy,
+  edits,
+  profile,
+  slot,
+  prefill,
+}: EditorProps & {
+  profile: string;
+  slot: number | null;
+  prefill: (width: number, value: string) => void;
+}) {
+  const [labels, show] = useState<Label[]>([]),
+    [delta, compare] = useState<Delta>(),
+    [width, size] = useState(4),
+    [pending, wait] = useState(false),
+    [error, report] = useState("");
+  const [draft, update] = useState<Record<number, string>>({});
+  const revision = doc.revision;
+  const keys = (names[profile] ?? "money|gold|level|health|xp|score")
+    .toLowerCase()
+    .split("|");
+  async function scan(reference: string | null, width: number) {
+    return invoke<{ labels: Label[]; delta?: Delta } | null>("scan_profile", {
+      revision,
+      keys,
+      width,
+      reference,
+      slot,
+    });
+  }
+  const latest = doc.versions[0]?.key;
+  useEffect(() => {
+    let live = true;
+    wait(true);
+    compare(undefined);
+    report("");
+    (async () => {
+      const info = await scan(null, width);
+      if (!live || !info) return;
+      show(info.labels);
+      if (latest) {
+        const diff = await scan(latest, width);
+        if (live) compare(diff?.delta);
+      }
+    })()
+      .catch((e) => {
+        if (live) report(String(e));
+      })
+      .finally(() => {
+        if (live) wait(false);
+      });
+    return () => {
+      live = false;
+    };
+  }, [revision, slot, profile, width, latest]);
+  async function choose(ref: string) {
+    wait(true);
+    report("");
+    compare(undefined);
+    try {
+      const info = await scan(ref, width);
+      compare(info?.delta);
+    } catch (e) {
+      report(String(e));
+    } finally {
+      wait(false);
+    }
+  }
+  return (
+    <section className="grid gap-3 rounded-xl border p-4">
+      <strong>
+        {L("Compteurs détectés", "Detected counters")} · {labels.length}{" "}
+        {slot && " · #" + slot}
+      </strong>
+      {labels.length > 0 && (
+        <small>
+          {L(
+            "Vérifiez chaque libellé et conservez le nombre de chiffres.",
+            "Verify each label and keep the original digit count.",
+          )}
+        </small>
+      )}
+      {labels.map(({ pos, digits, label }) => {
+        const id = label + " · 0x" + hex(pos);
+        const value = Array.from(digits, (c, i) =>
+          String.fromCharCode(
+            parseInt(
+              edits.get("@byte/" + (pos + i))?.value ?? hex(c.charCodeAt(0)),
+              16,
+            ),
+          ),
+        ).join("");
+        const next = draft[pos] ?? value;
+        return (
+          <div className="bar" key={pos}>
+            <label>
+              {id}{" "}
+              <input
+                aria-label={id}
+                value={next}
+                inputMode="numeric"
+                onChange={(e) => update({ ...draft, [pos]: e.target.value })}
+              />
+            </label>
+            <Button
+              disabled={
+                busy ||
+                value === next ||
+                next.length !== digits.length ||
+                !/^[0-9]+$/.test(next) ||
+                (/^0./.test(next) && !/^0./.test(digits))
+              }
+              onClick={() => {
+                Array.from(digits, (c, i) =>
+                  change(
+                    {
+                      pointer: "@byte/" + (pos + i),
+                      value: hex(c.charCodeAt(0)),
+                      kind: "text",
+                      locked: false,
+                    },
+                    hex(next.charCodeAt(i)),
+                  ),
+                );
+                update((d) => {
+                  const copy = { ...d };
+                  delete copy[pos];
+                  return copy;
+                });
+              }}
+            >
+              {L("Ajouter aux changements", "Stage counter")}
+            </Button>
+          </div>
+        );
+      })}
+      <div className="bar">
+        <strong>{L("Variations isolées", "Isolated changes")}</strong>
+        <select
+          disabled={pending || busy}
+          value={width}
+          aria-label={L("Largeur", "Width")}
+          onChange={(e) => size(Number(e.target.value))}
+        >
+          {[1, 2, 4, 8].map((w) => (
+            <option key={w} value={w}>
+              u{w * 8} LE
+            </option>
+          ))}
+        </select>
+        {latest && (
+          <select
+            disabled={pending || busy}
+            aria-label={L("Comparer avec", "Compare with")}
+            defaultValue=""
+            onChange={(e) => {
+              void choose(e.target.value);
+              e.target.value = "";
+            }}
+          >
+            <option value="" disabled>
+              {L("Copies", "Backups")}
+            </option>
+            {doc.versions.map((v) => (
+              <option key={v.key} value={v.key}>
+                {v.name || v.key.split(/[\\/]/).pop()}
+              </option>
+            ))}
+          </select>
+        )}
+        <Button disabled={pending || busy} onClick={() => choose("pick")}>
+          {L("Comparer un fichier", "Compare a file")}
+        </Button>
+      </div>
+      <small className="text-fg-muted">
+        {pending
+          ? L("Analyse…", "Scanning…")
+          : error ||
+            L(
+              "Comparez deux copies après une seule action. Les différences sont des pistes à vérifier dans la vue hexadécimale.",
+              "Compare two copies after one action. Verify any candidates in the hex view.",
+            )}
+      </small>
+      {delta && (
+        <>
+          <small>
+            {L("Octets modifiés", "Changed bytes")} · {delta.changed} ·{" "}
+            {delta.hits.length}/{delta.count}
+          </small>
+          <div className="grid gap-2 max-h-52 overflow-auto sm:grid-cols-2">
+            {delta.hits.map((h) => (
+              <button
+                type="button"
+                disabled={busy}
+                title={L(
+                  "Rechercher cette valeur dans le fichier",
+                  "Find this value in the file",
+                )}
+                onClick={() => prefill(width, h.now)}
+                className="rounded-lg bg-panel hover:text-accent p-2 break-all font-mono"
+                key={h.pos}
+              >
+                0x{hex(h.pos)} · {h.before} → {h.now}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+    </section>
+  );
 }

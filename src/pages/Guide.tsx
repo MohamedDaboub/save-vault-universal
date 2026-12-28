@@ -226,8 +226,8 @@ export function Roadmap() {
     [
       L("0.6 · Profils binaires expérimentaux", "0.6 · Experimental binary profiles"),
       L(
-        "0.2.5 · Éditeur LEGO Harry Potter, emplacements Ōkami HD, booléens Remnant 2 et repères personnels. À suivre, validation des autres compteurs sur des parties réelles.",
-        "0.2.5 · LEGO Harry Potter editor, Ōkami HD slots, Remnant 2 flags and personal mappings. Next, verify remaining counters on real saves.",
+        "0.2.5.2 · Ouvrez une icône PS1 ou icon.sys sur PS2 pour modifier sa palette ou son fond. Comparez deux copies après une seule action pour isoler des valeurs. La vérification en jeu reste nécessaire.",
+        "0.2.5.2 · Open a PS1 icon or PS2 icon.sys to edit its palette or background. Compare copies after one action to isolate values. Verify changes in game.",
       ),
     ],
     [

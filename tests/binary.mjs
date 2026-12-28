@@ -72,6 +72,7 @@ await writeFile(
   Buffer.from(Array.from({ length: 512 }, (_, i) => (i * 31 + 151) % 256)),
 );
 const original = await readFile(f);
+original.set(Buffer.from("\0Studs=1234;\0"), 300);
 original.writeUInt32LE(12345678, 128);
 await writeFile(f, original);
 const remnant = remnantFixture(),
@@ -99,15 +100,28 @@ await writeFile(slot, hp);
 const okami = Buffer.alloc(30 * 0x172a0);
 okami.fill(0x31, 0, 0x172a0);
 await writeFile(resolve(dir, "OKAMI"), okami);
-const fixture = process.env.TEST_HP
-  ? "HP2Slot0"
-  : process.env.TEST_OKAMI
-    ? "OKAMI"
-    : process.env.TEST_REMNANT
-      ? "slot-remnant.sav"
-      : "slot-preview.save";
+const card = Buffer.alloc(128 * 1024);
+card.write("MC");
+card[128] = 0x51;
+card.writeUInt32LE(8192, 132);
+card.fill(255, 136, 138);
+card.write("BASLUS01", 138);
+card.set([83, 67, 17, 1], 8192);
+card.write("Test", 8196);
+card[8192 + 98] = 31;
+card[8192 + 128] = 1;
+await writeFile(resolve(dir, "slot.mcd"), card);
+const fixture = process.env.TEST_CARD
+  ? "slot.mcd"
+  : process.env.TEST_HP
+    ? "HP2Slot0"
+    : process.env.TEST_OKAMI
+      ? "OKAMI"
+      : process.env.TEST_REMNANT
+        ? "slot-remnant.sav"
+        : "slot-preview.save";
 const port = 20000 + Math.floor(Math.random() * 25000);
-const app = spawn(resolve("SaveVault-Universal-0.2.5.1.exe"), [], {
+const app = spawn(resolve("SaveVault-Universal-0.2.5.2.exe"), [], {
   windowsHide: true,
   env: {
     ...process.env,
@@ -156,7 +170,17 @@ try {
   await p.getByPlaceholder("Filtrer les fichiers…").fill(fixture);
   await p.locator(".file-choice").filter({ hasText: fixture }).first().click();
 
-  if (process.env.TEST_HP) {
+  if (process.env.TEST_CARD) {
+    const color = p.getByLabel("PS1 · 1", { exact: true });
+    await expect(color).toHaveValue("#ff0000");
+    await color.fill("#00ff00");
+    await expect(color).toHaveValue("#00ff00");
+    await expect(
+      p.locator("svg[viewBox='0 0 16 16'] rect").first(),
+    ).toHaveAttribute("fill", "#00FF00");
+    expect((await readFile(resolve(dir, "slot.mcd"))).equals(card)).toBe(true);
+    console.log("PS1 icon preview and palette OK");
+  } else if (process.env.TEST_HP) {
     const studs = p.getByLabel("/Collection/Studs", { exact: true });
     await expect(studs).toHaveValue("123456");
     await studs.fill("500000");
@@ -229,6 +253,13 @@ try {
     const profiles = p.getByLabel("Profil du jeu", { exact: true });
     await expect(profiles.locator("option")).toHaveCount(14);
     await profiles.selectOption({ label: "LEGO Worlds" });
+    const studs = p.getByLabel("Studs · 0x133", { exact: true });
+    await expect(studs).toHaveValue("1234");
+    await studs.fill("12345");
+    await expect(
+      p.getByText("Ajouter aux changements", { exact: true }),
+    ).toBeDisabled();
+    await studs.fill("1234");
     await p.getByLabel("Codage", { exact: true }).selectOption("u8");
     const amount = p.getByPlaceholder("Valeur actuelle", { exact: true });
     await amount.fill("151");

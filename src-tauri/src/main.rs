@@ -18,6 +18,7 @@ mod northlight;
 mod okami;
 mod panel;
 mod probes;
+mod profile_scan;
 mod slots;
 mod updates;
 mod vault;
@@ -109,7 +110,15 @@ async fn catalog(lang: Option<String>) -> Result<Vec<Value>> {
 async fn locate(id: usize) -> Result<Vec<Value>> {
     task(move |state| {
         let game = supported::GAMES.get(id).ok_or("Jeu inconnu")?;
-        let found = supported::find_locating(game).0;
+        let mut found = supported::find_locating(game).0;
+        if let Some(prefix) = discovery::ubi_family(game.name) {
+            found.retain(|f| {
+                f.path
+                    .parent()
+                    .and_then(discovery::ubi_title)
+                    .is_some_and(|x| x.starts_with(prefix))
+            });
+        }
         state.found = found.iter().map(|f| f.path.clone()).collect();
         Ok(found.iter().map(|f|json!({"path":f.path,"label":f.label,"size":f.size,
             "when":f.modified.and_then(|m|m.duration_since(UNIX_EPOCH).ok()).map(|d|d.as_secs())
@@ -315,6 +324,7 @@ fn main() {
             restore,
             advanced::inspect,
             probes::locate_value,
+            profile_scan::scan_profile,
             okami::copy_okami_slot,
             advanced::compare,
             advanced::export_copy,

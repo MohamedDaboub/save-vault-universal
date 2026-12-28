@@ -125,3 +125,89 @@ pub fn card(layers: &[formats::Layer]) -> Option<Value> {
         _=>None,
     })
 }
+
+// PSX-SPX Memory Card title/icon frames and PS2 Save Tools icon.sys layout.
+// Expose only the icon area of the selected record, never the outer card bytes.
+pub fn artwork(doc: &crate::Document) -> Option<Value> {
+    let Content::Binary(b) = &doc.data.content else {
+        return None;
+    };
+    let layer = doc.data.layers.last();
+    if matches!(layer,Some(formats::Layer::Ps1Card{blocks,..}) if b.len()==blocks.len()*8192)
+        && b.starts_with(b"SC")
+        && matches!(b[2], 0x11..=0x13)
+        && b[3] as usize == b.len() / 8192
+    {
+        let end = (b[2] as usize - 0x10 + 1) * 128;
+        return Some(json!({"system":1,"bytes":&b[0..end]}));
+    }
+    let is_icon = |name: &str| {
+        name.rsplit('/')
+            .next()
+            .is_some_and(|s| s.eq_ignore_ascii_case("icon.sys"))
+    };
+    let ps2 = match layer {
+        Some(formats::Layer::Ps2Card { file, .. }) => is_icon(&file.name),
+        None => doc.path.file_name()?.to_str().is_some_and(is_icon),
+        _ => false,
+    };
+    if ps2
+        && b.len() == 964
+        && b.starts_with(b"PS2D")
+        && (12..80)
+            .step_by(4)
+            .filter(|p| p % 16 != 12 || *p == 12)
+            .all(|p| u32::from_le_bytes(b[p..p + 4].try_into().unwrap()) <= 128)
+    {
+        return Some(json!({"system":2,"bytes":&b[0..260]}));
+    }
+    None
+}
+
+#[test]
+fn ps1_icon_in_card() {
+    let mut b = vec![0; 128 * 1024];
+    b[..2].copy_from_slice(b"MC");
+    b[128] = 0x51;
+    b[132..136].copy_from_slice(&8192u32.to_le_bytes());
+    b[136..138].fill(255);
+    b[138..146].copy_from_slice(b"BASLUS01");
+    b[8192..8196].copy_from_slice(b"SC\x11\x01");
+    b[8196..8200].copy_from_slice(b"Test");
+    b[8192 + 128] = 1;
+    let dir = tempfile::tempdir().unwrap();
+    let file = dir.path().join("slot.mcd");
+    std::fs::write(&file, &b).unwrap();
+    let doc = crate::Document::open(file).unwrap();
+    assert_eq!(artwork(&doc).unwrap()["system"], 1);
+    let (out, _) = doc
+        .verified(vec![crate::document::Change {
+            pointer: "@byte/98".into(),
+            value: "1F".into(),
+        }])
+        .unwrap();
+    b[8192 + 98] = 31;
+    assert_eq!(out, b);
+}
+#[test]
+fn ps2_icon_descriptor() {
+    let dir = tempfile::tempdir().unwrap();
+    let file = dir.path().join("icon.sys");
+    let mut b = vec![0; 964];
+    b[..4].copy_from_slice(b"PS2D");
+    b[192..196].copy_from_slice(b"Demo");
+    std::fs::write(&file, &b).unwrap();
+    let d = crate::Document::open(file.clone()).unwrap();
+    assert_eq!(artwork(&d).unwrap()["system"], 2);
+    let (out, _) = d
+        .verified(vec![crate::document::Change {
+            pointer: "@byte/16".into(),
+            value: "80".into(),
+        }])
+        .unwrap();
+    b[16] = 128;
+    assert_eq!(out, b);
+    b[16] = 129;
+    std::fs::write(&file, b).unwrap();
+    assert!(artwork(&crate::Document::open(file).unwrap()).is_none());
+}

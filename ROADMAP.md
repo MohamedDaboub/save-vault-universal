@@ -22,6 +22,12 @@ Les versions 0.1 et 0.2 sont disponibles. Les autres étapes sont des objectifs 
 - Ouverture locale avec mot de passe connu ou identifiant de jeu, vérification des copies avant écriture et lecture des codes JSON imbriqués.
 - Installeur Windows EXE avec choix du français ou de l’anglais, paquet MSI et portable x64.
 
+## 0.2.5.2 · Comparaison de sauvegardes
+
+- Compteurs décimaux nommés, différences isolées et reconnaissance des dossiers Ubisoft Connect référencés.
+- Éditeurs de palette PS1 et de fond PS2. Sur les onze entrées précédentes, neuf restent en Hex. Les deux écrans de cartes mémoire ne décodent pas les statistiques propres aux jeux.
+- Suite prévue · confronter les candidats à des parties avant et après un achat ou une progression, vérifier le rechargement et documenter les variantes avant de proposer des noms fixes.
+
 ## 0.2.5.1 · Catalogue Universal 1.0.2
 
 - 117 entrées supplémentaires, pour un total de 1 776. Le filtre Nouveautés compare les titres à la 0.2.5.
@@ -30,7 +36,7 @@ Les versions 0.1 et 0.2 sont disponibles. Les autres étapes sont des objectifs 
 
 ## 0.3 · Formats de moteurs en cours
 
-Première étape livrée en 0.2.1. Le lecteur Godot 4 couvre des tableaux et dictionnaires simples. Le moteur reconnaît le JSON préfixé par sa longueur et certaines propriétés numériques Unreal. Les tests de Ren’Py couvrent les protocoles 2 et 5. Les 11 entrées Hex restantes bénéficient de la lecture et de la saisie numériques par position. Les schémas propres aux jeux restent à établir.
+Première étape livrée en 0.2.1. Le lecteur Godot 4 couvre des tableaux et dictionnaires simples. Le moteur reconnaît le JSON préfixé par sa longueur et certaines propriétés numériques Unreal. Les tests de Ren’Py couvrent les protocoles 2 et 5. Les entrées Hex restantes bénéficient de la lecture et de la saisie numériques par position. Les schémas propres aux jeux restent à établir.
 
 Les 33 indicateurs de progression de Spider-Man sont expérimentaux. Prochaine vérification sur des paires avant et après l’achat d’une seule compétence ou d’un seul type de jeton. L’association par quantité ou variation exige une correspondance unique et une confirmation.
 

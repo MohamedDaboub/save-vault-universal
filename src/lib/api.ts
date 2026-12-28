@@ -6,6 +6,7 @@ export type Version = { key: string; name?: string; size: number; when: number }
 export type Doc = {
   fingerprint?: string;
   unlocked?: boolean;
+  artwork?: { system:1|2; bytes:number[] }|null;
   layout?:string;
   okami?: {slot:number;zero:boolean;same:number|null}[] | null;
   card?: { name:string; len:number; blocks?:number[]; cluster?:number } | null;

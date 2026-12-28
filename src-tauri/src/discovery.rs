@@ -286,6 +286,44 @@ fn dir_has_matching_save(dir: &Path, depth: usize, patterns: &[&str]) -> bool {
     false
 }
 
+// These three catalog entries otherwise share a wildcard for every Ubisoft account and game.
+pub fn ubi_title(dir: &Path) -> Option<&'static str> {
+    static IDS: std::sync::OnceLock<std::collections::HashMap<String, String>> =
+        std::sync::OnceLock::new();
+    if !dir
+        .parent()?
+        .parent()?
+        .file_name()?
+        .to_str()?
+        .eq_ignore_ascii_case("savegames")
+    {
+        return None;
+    }
+    IDS.get_or_init(|| serde_json::from_str(include_str!("../../src/lib/ubisoft.json")).unwrap())
+        .get(dir.file_name()?.to_str()?)
+        .map(String::as_str)
+}
+pub fn ubi_family(name: &str) -> Option<&'static str> {
+    match name {
+        "Avatar: Frontiers of Pandora" => Some("Avatar:"),
+        "Assassin's Creed (Ubisoft Connect games)" => Some("Assassin's Creed"),
+        "Far Cry (Ubisoft Connect games)" => Some("Far Cry"),
+        _ => None,
+    }
+}
+#[test]
+fn ubisoft_folders() {
+    for (id, title) in [
+        ("4740", "Avatar:"),
+        ("5266", "Far Cry"),
+        ("7013", "Assassin's Creed"),
+    ] {
+        assert!(ubi_title(&PathBuf::from("savegames/user").join(id))
+            .unwrap()
+            .starts_with(title));
+        assert!(ubi_title(&PathBuf::from("data/user").join(id)).is_none());
+    }
+}
 /// Dossier détecté via le catalogue `universal-save-editor`.
 #[derive(Clone, Debug)]
 pub struct CatalogMatch {
@@ -322,7 +360,7 @@ pub fn discover_catalog_saves() -> Vec<CatalogMatch> {
     let libs = steam_libraries_from(&steam_ud);
     let mut out = Vec::new();
     for g in GAMES {
-        if SHARED_ENTRY_NAMES.contains(&g.name) {
+        if SHARED_ENTRY_NAMES.contains(&g.name) && ubi_family(g.name).is_none() {
             continue;
         }
         for (base, rel) in g.places {
@@ -338,9 +376,17 @@ pub fn discover_catalog_saves() -> Vec<CatalogMatch> {
                     if is_shared_emulator_path(&dir) {
                         continue;
                     }
+                    let title = if let Some(family) = ubi_family(g.name) {
+                        let Some(name) = ubi_title(&dir).filter(|n| n.starts_with(family)) else {
+                            continue;
+                        };
+                        name
+                    } else {
+                        g.name
+                    };
                     if dir_has_matching_save(&dir, g.depth.saturating_sub(1), g.patterns) {
                         out.push(CatalogMatch {
-                            name: g.name,
+                            name: title,
                             path: dir,
                             steam_app_id,
                         });

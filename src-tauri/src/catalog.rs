@@ -24,6 +24,14 @@ pub fn catalog() -> Vec<Value> {
                 item["level"]=json!("Values");
                 item["support"]=json!(if french{"Valeurs numériques et booléennes des propriétés FName reconnues, avec recompression et CRC."}else{"Numeric and boolean fields in recognized FName properties, with recompression and CRC."});
             }
+            "PlayStation memory cards (emulators)"=>{
+                item["level"]=json!("Screen");
+                item["support"]=json!(if french{"Cartes PS1 · palette et aperçu des icônes SC reconnues, sélection des parties. Le contenu dépend du jeu."}else{"PS1 cards · palette and preview for recognized SC icons, save selection. Gameplay fields depend on the title."});
+            }
+            "PlayStation 2 memory cards (PCSX2)"=>{
+                item["level"]=json!("Screen");
+                item["support"]=json!(if french{"Cartes PS2 · sélectionner icon.sys pour éditer les couleurs et la transparence du fond. Les autres fichiers dépendent du jeu."}else{"PS2 cards · select icon.sys to edit background colors and opacity. Other files depend on the game."});
+            }
             "Okami HD"=>{
                 item["support"]=json!(if french{"Fichier PC OKAMI · 30 emplacements. Dupliquer une partie dans une copie séparée."}else{"PC OKAMI file · 30 slots. Duplicate a slot in a separate copy."});
             }

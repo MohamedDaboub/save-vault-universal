@@ -1,4 +1,15 @@
-# Éditeurs et détection dans la 0.2.5
+# Éditeurs et détection dans la 0.2.5.2
+
+### Compteurs et cartes mémoire
+
+Dans un profil binaire compatible, la détection lit les entiers décimaux précédés d’un nom reconnu et de = ou : dans les données décodées. Par exemple, Studs=1234 dans LEGO Worlds. Vérifiez le libellé et la position, gardez la longueur et préparez les changements. Les sauvegardes sans ces libellés exigent encore une vérification manuelle.
+
+Le comparateur examine les différences entre la partie ouverte et une copie de même taille décodée. Choisissez des parties du même jeu, du même emplacement et de la même version. Il affiche jusqu’à 128 positions alignées dont les 12 octets voisins de chaque côté restent stables. Le sens de lecture est copie → partie ouverte. Une variation peut être une horloge ou un contrôle d’intégrité. Sur Ōkami HD, la comparaison vise l’emplacement sélectionné. La recherche manuelle couvre le fichier entier.
+
+- PS1 · aperçu des images SC et édition de la palette 16 couleurs. [Format des icônes](https://static.grumpycoder.net/pixel/document.pdf#page=178).
+- PS2 · couleurs des quatre coins et transparence du fond dans les fichiers icon.sys reconnus. [Structure icon.sys](https://www.www2.ps2savetools.com/documents/iconsys-format/).
+- Ces écrans concernent les icônes des cartes mémoire. Les ressources et la progression dépendent du jeu. Travaillez sur une copie et testez son chargement.
+
 
 ### Détection intégrée
 
